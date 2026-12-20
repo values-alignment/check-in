@@ -18,32 +18,6 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/styles.css" />
-  <style id="ch2e2-compact-styles">
-    body.header-compact #site-header-nav {
-      display: none !important;
-    }
-    body.header-compact #site-header > div {
-      padding-top: 0.625rem !important;
-      padding-bottom: 0.625rem !important;
-      gap: 0.5rem !important;
-    }
-    body.header-compact #btn-toggle-header {
-      display: none !important;
-    }
-    body.header-compact #btn-toggle-header-collapsed {
-      display: inline-flex !important;
-    }
-    body:not(.header-compact) #btn-toggle-header-collapsed {
-      display: none !important;
-    }
-    #site-header a[href="#top"],
-    #site-header a[href="#top"]:hover,
-    #site-header a[href="#top"]:focus,
-    #site-header a[href="#top"]:active,
-    #site-header a[href="#top"]:visited {
-      text-decoration: none !important;
-    }
-  </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#faf8fc] text-[#231a2e]" data-storage-key="ch2e2-final-5files">
 
@@ -91,6 +65,8 @@
         <div class="flex items-center gap-2 shrink-0">
           <a
             href="./app.html"
+            data-ch2e2-resume
+            data-resume-label="Resume Check-In Tool →"
             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shadow-sm shrink-0 whitespace-nowrap"
           >
             <span>Launch Check-In Tool</span>
@@ -159,6 +135,8 @@
         <div class="flex flex-wrap items-center gap-3">
           <a
             href="./app.html"
+            data-ch2e2-resume
+            data-resume-label="Resume 3-Minute Check-In →"
             class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-bold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shadow-sm"
           >
             <span>Start Your 3-Minute Check-In</span>
@@ -268,7 +246,7 @@
             In the 3-minute check-in, you’ll rate how well these five everyday qualities—which are core to CH²E²—hold up across you, your team, your department, and your organization.
           </p>
           <p class="text-xs sm:text-sm text-[#5a5168] mt-2 max-w-2xl leading-relaxed">
-            You will notice that <strong class="font-semibold text-[#231a2e]">Honour</strong> and <strong class="font-semibold text-[#231a2e]">Endurance</strong> anchor the framework. Keeping promises and working at a sustainable pace holds the other three qualities together, strengthening the overall relationship.
+            You will notice that <strong class="font-semibold text-[#231a2e]">Honour</strong> and <strong class="font-semibold text-[#231a2e]">Endurance</strong> anchor the framework at <strong class="font-semibold text-[#231a2e]">1.5×</strong> weight. Keeping promises and working at a sustainable pace holds the other three qualities together, strengthening the overall relationship.
           </p>
         </div>
         <a
@@ -382,6 +360,30 @@
             He first developed the <strong class="font-semibold text-[#231a2e]">CH²E²</strong> framework during his 2013–2014 MFA in Design Management at SCAD (<em>Engagement Through Friendship</em>) and refined it through years of hands-on work helping teams, departments, and organizations spot where stated promises and everyday operations drift apart.
           </p>
         </div>
+        <div class="mt-6 pt-5 border-t border-[#d9cfe6] flex flex-wrap items-center gap-2">
+          <a
+            href="https://www.linkedin.com/in/kelvin-patterson-81866a20?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-badge="linkedin"
+            aria-label="LinkedIn profile"
+            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d9cfe6] bg-[#f4f0f9] text-[#6a4399] font-semibold hover:bg-[#ede7f5] transition"
+          >
+            <span class="social-icon-slot" aria-hidden="true"></span>
+            <span>LinkedIn</span>
+          </a>
+          <a
+            href="https://www.behance.net/kpatters"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-social-badge="behance"
+            aria-label="Behance portfolio"
+            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d9cfe6] bg-[#f4f0f9] text-[#6a4399] font-semibold hover:bg-[#ede7f5] transition"
+          >
+            <span class="social-icon-slot" aria-hidden="true"></span>
+            <span>Behance</span>
+          </a>
+        </div>
       </section>
 
       <!-- Related Writing & Thinking -->
@@ -406,11 +408,21 @@
                 </span>
               </div>
               <h3 class="text-base font-bold text-[#231a2e] mb-1">
-                Applying CH²E² Across Healthcare, Telecommunications &amp; Service Teams
+                <a href="#writing" data-coming-soon="CH²E² White Paper" data-notice-target="white-paper-notice" class="hover:text-[#6a4399] hover:underline transition">
+                  Applying CH²E² Across Healthcare, Telecommunications &amp; Service Teams
+                </a>
               </h3>
               <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
                 Applying the five-quality check-in across healthcare, telecommunications, and service teams to surface operational friction early.
               </p>
+              <div
+                id="white-paper-notice"
+                role="status"
+                aria-live="polite"
+                class="notice-info hidden mt-3 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium"
+              >
+                CH²E² White Paper — coming soon.
+              </div>
             </div>
 
             <!-- Beyond the Persona Prompt -->
@@ -421,7 +433,14 @@
                 </span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-[#231a2e] mb-1">
-                Beyond the Persona Prompt: A Functional Framework for Prompt Architecture
+                <a
+                  href="https://www.linkedin.com/pulse/beyond-persona-prompt-functional-lens-architecture-kelvin-patterson-lbyie?utm_source=share&amp;utm_medium=member_android&amp;utm_campaign=share_via"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-[#6a4399] hover:underline transition"
+                >
+                  Beyond the Persona Prompt: A Functional Lens for Prompt Architecture
+                </a>
               </h3>
               <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
                 Looking past surface persona labels to how <strong class="font-semibold text-[#231a2e]">Identity</strong>, <strong class="font-semibold text-[#231a2e]">Methodology</strong>, and <strong class="font-semibold text-[#231a2e]">Assurance</strong> guide real analysis, process, and verification in AI workflows.
@@ -436,6 +455,8 @@
           </div>
           <a
             href="./app.html"
+            data-ch2e2-resume
+            data-resume-label="Resume 3-Minute Check-In →"
             class="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-bold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shrink-0"
           >
             <span>Start Your 3-Minute Check-In</span>
@@ -465,7 +486,7 @@
             <span>LinkedIn</span>
           </a>
           <a
-            href="https://share.google/hAnmH3yJrbZirEubz"
+            href="https://www.behance.net/kpatters"
             target="_blank"
             rel="noopener noreferrer"
             data-social-badge="behance"
