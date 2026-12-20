@@ -36,6 +36,13 @@
     body:not(.header-compact) #btn-toggle-header-collapsed {
       display: none !important;
     }
+    #site-header a[href="#top"],
+    #site-header a[href="#top"]:hover,
+    #site-header a[href="#top"]:focus,
+    #site-header a[href="#top"]:active,
+    #site-header a[href="#top"]:visited {
+      text-decoration: none !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#faf8fc] text-[#231a2e]" data-storage-key="ch2e2-final-5files">
@@ -44,13 +51,12 @@
   <header id="site-header" class="sticky top-0 z-30 bg-[#faf8fc]/95 backdrop-blur border-b border-[#d9cfe6]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3">
       <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5">
-        <a href="#top" class="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-2 sm:gap-2.5 group min-w-0 flex-1">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#7851a9] text-white shrink-0 mt-0.5 sm:mt-0">
+        <a href="#top" class="no-underline hover:no-underline focus:no-underline flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#7851a9] text-white shrink-0">
             CH²E²
           </span>
-          <span class="text-xs font-medium text-[#6a4399] shrink-0">(pronounced “Chi”) —</span>
-          <span style="font-size: clamp(0.75rem, 1.8vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#5a5168] group-hover:text-[#231a2e] transition break-words">
-            Check whether stated values match how work gets done day to day.
+          <span style="font-size: clamp(0.75rem, 1.8vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#5a5168] group-hover:text-[#231a2e] transition whitespace-normal">
+            <span class="text-[#6a4399]">(pronounced “Chi”)</span> — Check whether stated values match how work gets done day to day.
           </span>
         </a>
 
