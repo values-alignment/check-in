@@ -143,7 +143,12 @@
       el.addEventListener('click', (event) => {
         event.preventDefault();
         const label = el.getAttribute('data-coming-soon') || 'White paper';
-        window.alert(label + ' — coming soon.');
+        const targetId = el.getAttribute('data-notice-target');
+        const notice = targetId ? document.getElementById(targetId) : null;
+        if (notice) {
+          notice.textContent = label + ' — coming soon.';
+          notice.classList.remove('hidden');
+        }
       });
     });
   }
