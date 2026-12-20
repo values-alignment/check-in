@@ -456,7 +456,7 @@
 
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#5a5168]">CH²E² Score</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#5a5168]">CH²E² readout</div>
             <div id="metric-weighted-avg" class="font-mono-num text-xl font-extrabold text-[#231a2e] mt-0.5">
               3.0 / 5
             </div>
@@ -526,7 +526,8 @@
         <div
           id="pin-notice-banner"
           role="status"
-          class="hidden mt-3 px-3.5 py-2 rounded-xl bg-[#fcf3df] border border-[#e8b04b] text-xs text-[#b45309] font-medium flex items-center justify-between gap-2 no-print"
+          aria-live="polite"
+          class="notice-pinned hidden mt-3 px-3.5 py-2 rounded-xl text-xs font-medium flex items-center justify-between gap-2 no-print"
         >
           <span id="pin-notice-text">
             Numbers table is pinned below the map. Unpin to flip between Map and Numbers in the same frame.
