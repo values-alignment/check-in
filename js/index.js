@@ -55,14 +55,17 @@
 
     if (nav) {
       nav.classList.toggle('hidden', compact);
+      nav.setAttribute('aria-hidden', String(compact));
     }
     if (compactBtn) {
       compactBtn.classList.toggle('hidden', compact);
       compactBtn.setAttribute('aria-expanded', String(!compact));
+      compactBtn.setAttribute('aria-pressed', String(compact));
     }
     if (fullBtn) {
       fullBtn.classList.toggle('hidden', !compact);
       fullBtn.setAttribute('aria-expanded', String(!compact));
+      fullBtn.setAttribute('aria-pressed', String(compact));
     }
   }
 
@@ -70,7 +73,29 @@
     let isCompact = readCompactPref();
     setCompactView(isCompact);
 
+    const compactBtn = document.getElementById('btn-toggle-header');
+    const fullBtn = document.getElementById('btn-toggle-header-collapsed');
+
+    if (compactBtn) {
+      compactBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        isCompact = true;
+        writeCompactPref(isCompact);
+        setCompactView(isCompact);
+      });
+    }
+
+    if (fullBtn) {
+      fullBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        isCompact = false;
+        writeCompactPref(isCompact);
+        setCompactView(isCompact);
+      });
+    }
+
     document.querySelectorAll('[data-compact-toggle]').forEach((btn) => {
+      if (btn === compactBtn || btn === fullBtn) return;
       btn.addEventListener('click', (event) => {
         event.preventDefault();
         isCompact = !isCompact;
