@@ -281,11 +281,6 @@
     return PERSPECTIVES.filter((p) => Boolean(state.selectedLenses[p.id]));
   }
 
-  function getActiveLenses() {
-    const chosen = getSelectedLenses();
-    return chosen.length > 0 ? chosen : [PERSPECTIVES[0]];
-  }
-
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -346,9 +341,7 @@
   const primaryCardTitle = document.getElementById('primary-card-title');
   const primaryCardDesc = document.getElementById('primary-card-desc');
   const btnFlipView = document.getElementById('btn-flip-view');
-  const flipEyeIcon = document.getElementById('flip-eye-icon');
   const flipLabel = document.getElementById('flip-label');
-  const flipBadge = document.getElementById('flip-badge');
   const btnPinTable = document.getElementById('btn-pin-table');
   const pinLabel = document.getElementById('pin-label');
   const pinNoticeBanner = document.getElementById('pin-notice-banner');
@@ -520,6 +513,15 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function setSelectedLenses(ids) {
+    const allowed = new Set(ids);
+    PERSPECTIVES.forEach((p) => {
+      state.selectedLenses[p.id] = allowed.has(p.id);
+    });
+    saveState();
+    renderStep1Lenses();
+  }
+
   function renderStep1Lenses() {
     if (!step1LensGrid) return;
     const selectedCount = getSelectedLenses().length;
@@ -562,9 +564,7 @@
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-select-lens');
         if (!id) return;
-        const nextVal = !state.selectedLenses[id];
-        state.selectedLenses[id] = nextVal;
-        state.visiblePerspectives[id] = nextVal;
+        state.selectedLenses[id] = !state.selectedLenses[id];
         saveState();
         renderStep1Lenses();
       });
@@ -762,6 +762,8 @@
       if (accordionChevron) accordionChevron.style.transform = 'rotate(0deg)';
       if (accordionLabel) accordionLabel.textContent = 'Expand Check-In by the Numbers Below Map';
     }
+    if (btnFlipView) btnFlipView.setAttribute('aria-pressed', String(isFlipped));
+    if (flipLabel) flipLabel.textContent = isFlipped ? 'Alignment Map' : 'Numbers Table';
   }
 
   function togglePinState() {
@@ -996,12 +998,25 @@
   function buildPlainTextReport() {
     const diag = computeDiagnostics();
     const readoutStr = typeof diag.overallWeightedIndex === 'number' ? `${diag.overallWeightedIndex.toFixed(1)} / 5.0` : 'Blank';
-    return [
+    const lines = [
       'CH²E² CHECK-IN SUMMARY',
+      `Context: ${state.context ? state.context.trim() : 'General Check-In'}`,
       `Status: ${diag.bifurcation}`,
       `CH²E² readout: ${readoutStr} (Honour & Endurance anchored at 1.5×)`,
       `Focus Next Step · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit}`,
-    ].join('\n');
+      '',
+      'SCORES BY QUALITY (1–5):',
+    ];
+    diag.qualityStats.forEach((item) => {
+      const seatParts = diag.selectedLenses.map((p) => {
+        const val = item.scores[p.id];
+        return `${p.shortLabel}: ${typeof val === 'number' ? val : 'Blank'}`;
+      });
+      const avgText = item.hasRatings ? item.avg.toFixed(1) : 'Blank';
+      const gapText = item.hasRatings ? `${item.spread} pt` : '—';
+      lines.push(`- ${item.quality.name} (${item.quality.code}): ${seatParts.join(' | ')} | Avg ${avgText} | Gap ${gapText}`);
+    });
+    return lines.join('\n');
   }
 
   function downloadWordRtf() {
@@ -1023,7 +1038,32 @@
     if (!pdfModal || !pdfModalBody) return;
     const diag = computeDiagnostics();
     const readoutStr = typeof diag.overallWeightedIndex === 'number' ? `${diag.overallWeightedIndex.toFixed(1)} / 5` : 'Blank';
-    pdfModalBody.innerHTML = `<div class="p-4 rounded-xl bg-[#f4f0f9] border border-[#d9cfe6] text-xs"><strong>CH²E² readout:</strong> ${escapeHtml(readoutStr)} · <strong>Status:</strong> ${escapeHtml(diag.bifurcation)}</div>`;
+    const rowsHtml = diag.qualityStats
+      .map((item) => {
+        const cells = diag.selectedLenses
+          .map((p) => `<td class="py-1.5 px-2 text-center font-mono-num">${typeof item.scores[p.id] === 'number' ? item.scores[p.id] : '—'}</td>`)
+          .join('');
+        return `<tr><td class="py-1.5 px-2 font-semibold">${escapeHtml(item.quality.name)}</td>${cells}<td class="py-1.5 px-2 text-right font-mono-num">${item.hasRatings ? item.spread : '—'}</td></tr>`;
+      })
+      .join('');
+    const headersHtml = diag.selectedLenses
+      .map((p) => `<th class="py-1.5 px-2 text-center">${escapeHtml(p.shortLabel)}</th>`)
+      .join('');
+    pdfModalBody.innerHTML = `
+      <div class="p-4 rounded-xl bg-[#f4f0f9] border border-[#d9cfe6] text-xs space-y-1">
+        <div><strong>Context:</strong> ${escapeHtml(state.context ? state.context.trim() : 'General Check-In')}</div>
+        <div><strong>CH²E² readout:</strong> ${escapeHtml(readoutStr)} · <strong>Status:</strong> ${escapeHtml(diag.bifurcation)}</div>
+        <div><strong>Focus Next Step (${escapeHtml(diag.focusItem.quality.name)}):</strong> ${escapeHtml(diag.focusItem.quality.twoWeekHabit)}</div>
+      </div>
+      <div class="overflow-x-auto border border-[#d9cfe6] rounded-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-[#faf8fc] border-b border-[#d9cfe6]">
+            <tr><th class="py-1.5 px-2">Quality</th>${headersHtml}<th class="py-1.5 px-2 text-right">Gap</th></tr>
+          </thead>
+          <tbody class="divide-y divide-[#ebe4f2]">${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
     pdfModal.classList.remove('hidden');
   }
 
@@ -1044,6 +1084,12 @@
     state.stage = 'welcome';
     saveState();
     renderStage();
+  });
+  document.getElementById('btn-select-all-lenses')?.addEventListener('click', () => {
+    setSelectedLenses(PERSPECTIVES.map((p) => p.id));
+  });
+  document.getElementById('btn-select-you-org')?.addEventListener('click', () => {
+    setSelectedLenses(['insideOut', 'leadership']);
   });
   document.getElementById('btn-go-to-factors')?.addEventListener('click', () => {
     if (getSelectedLenses().length === 0) {
@@ -1098,7 +1144,6 @@
     saveState();
     renderOtherQualitiesPanel(computeDiagnostics());
   });
-  document.getElementById('btn-compact-view')?.addEventListener('click', () => applyShellCollapseState(!state.shellCollapsed, true));
   document.getElementById('btn-back-to-last-factor')?.addEventListener('click', () => {
     state.activeQualityIndex = QUALITIES.length - 1;
     state.stage = 'factors';
