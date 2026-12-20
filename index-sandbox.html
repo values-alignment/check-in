@@ -18,32 +18,6 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/styles.css" />
-  <style id="ch2e2-compact-styles">
-    body.header-compact #site-header-nav {
-      display: none !important;
-    }
-    body.header-compact #site-header > div {
-      padding-top: 0.625rem !important;
-      padding-bottom: 0.625rem !important;
-      gap: 0.5rem !important;
-    }
-    body.header-compact #btn-toggle-header {
-      display: none !important;
-    }
-    body.header-compact #btn-toggle-header-collapsed {
-      display: inline-flex !important;
-    }
-    body:not(.header-compact) #btn-toggle-header-collapsed {
-      display: none !important;
-    }
-    #site-header a[href="#top"],
-    #site-header a[href="#top"]:hover,
-    #site-header a[href="#top"]:focus,
-    #site-header a[href="#top"]:active,
-    #site-header a[href="#top"]:visited {
-      text-decoration: none !important;
-    }
-  </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#faf8fc] text-[#231a2e]" data-storage-key="ch2e2-final-5files">
 
@@ -430,7 +404,7 @@
                 </span>
               </div>
               <h3 class="text-base font-bold text-[#231a2e] mb-1">
-                <a href="#writing" data-coming-soon="CH²E² White Paper" class="hover:text-[#6a4399] hover:underline transition">
+                <a href="#writing" data-coming-soon="CH²E² White Paper" onclick="window.alert('CH²E² White Paper — coming soon.'); return false;" class="hover:text-[#6a4399] hover:underline transition">
                   Applying CH²E² Across Healthcare, Telecommunications &amp; Service Teams
                 </a>
               </h3>
