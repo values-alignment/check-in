@@ -7,15 +7,6 @@
   const STORAGE_KEY = 'ch2e2-final-5files';
   const LEGACY_STORAGE_KEYS = [
     'ch2e2_strict_structure',
-    'ch2e2_checkin_state_v8',
-    'ch2e2_checkin_state_v7',
-    'ch2e2_checkin_state_v6',
-    'ch2e2_checkin_state_v5',
-    'ch2e2_checkin_state_v4',
-    'ch2e2_checkin_state_v3',
-    'ch2e2_checkin_state_v2',
-    'ch2e2_checkin_state_v1',
-    'ch2e2_checkin_state',
   ];
 
   const COMPACT_ENTER_Y = 80;
