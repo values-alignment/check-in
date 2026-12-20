@@ -1,6 +1,7 @@
 (function () {
   const STORAGE_KEY =
     document.body?.dataset?.storageKey || 'ch2e2-final-5files';
+  const LEGACY_STORAGE_KEYS = ['ch2e2_strict_structure'];
 
   const SOCIAL_ICONS = {
     linkedin:
@@ -18,11 +19,43 @@
     });
   }
 
+  function readSavedReadoutState() {
+    try {
+      const primary = window.localStorage.getItem(STORAGE_KEY);
+      if (primary) {
+        return { key: STORAGE_KEY, raw: primary, migrated: false };
+      }
+
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const legacyRaw = window.localStorage.getItem(legacyKey);
+        if (legacyRaw) {
+          return { key: legacyKey, raw: legacyRaw, migrated: true };
+        }
+      }
+    } catch (_e) {
+      // Ignore storage access errors in restricted contexts
+    }
+    return null;
+  }
+
+  function hydrateEntryCtas() {
+    const saved = readSavedReadoutState();
+    const resumeLinks = document.querySelectorAll('[data-ch2e2-resume]');
+    if (!saved || !resumeLinks.length) return;
+
+    resumeLinks.forEach((el) => {
+      el.dataset.hasSavedReadout = 'true';
+      if (el.dataset.resumeLabel) {
+        el.textContent = el.dataset.resumeLabel;
+      }
+    });
+  }
+
   function readCompactPref() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      const parsed = JSON.parse(raw);
+      const saved = readSavedReadoutState();
+      if (!saved || !saved.raw) return false;
+      const parsed = JSON.parse(saved.raw);
       return Boolean(parsed && (parsed.headerCompact ?? parsed.shellCollapsed));
     } catch (_e) {
       return false;
@@ -31,8 +64,8 @@
 
   function writeCompactPref(isCompact) {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      const base = raw ? JSON.parse(raw) : {};
+      const saved = readSavedReadoutState();
+      const base = saved && saved.raw ? JSON.parse(saved.raw) : {};
       const next = {
         ...(base && typeof base === 'object' ? base : {}),
         headerCompact: Boolean(isCompact),
@@ -105,6 +138,16 @@
     });
   }
 
+  function initComingSoonAlerts() {
+    document.querySelectorAll('[data-coming-soon]').forEach((el) => {
+      el.addEventListener('click', (event) => {
+        event.preventDefault();
+        const label = el.getAttribute('data-coming-soon') || 'White paper';
+        window.alert(label + ' — coming soon.');
+      });
+    });
+  }
+
   function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       anchor.addEventListener('click', (event) => {
@@ -141,7 +184,9 @@
 
   function init() {
     hydrateSocialIcons();
+    hydrateEntryCtas();
     initCompactView();
+    initComingSoonAlerts();
     initSmoothScroll();
     initActiveNav();
   }
