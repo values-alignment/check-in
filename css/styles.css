@@ -222,3 +222,33 @@ a:hover {
     font-size: 0.7rem;
   }
 }
+/* Compact header state & #top link underline guard */
+body.header-compact #site-header-nav {
+  display: none !important;
+}
+
+body.header-compact #site-header > div {
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
+  gap: 0.5rem !important;
+}
+
+body.header-compact #btn-toggle-header {
+  display: none !important;
+}
+
+body.header-compact #btn-toggle-header-collapsed {
+  display: inline-flex !important;
+}
+
+body:not(.header-compact) #btn-toggle-header-collapsed {
+  display: none !important;
+}
+
+#site-header a[href="#top"],
+#site-header a[href="#top"]:hover,
+#site-header a[href="#top"]:focus,
+#site-header a[href="#top"]:active,
+#site-header a[href="#top"]:visited {
+  text-decoration: none !important;
+}
