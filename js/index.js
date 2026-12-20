@@ -29,6 +29,11 @@
       for (const legacyKey of LEGACY_STORAGE_KEYS) {
         const legacyRaw = window.localStorage.getItem(legacyKey);
         if (legacyRaw) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, legacyRaw);
+          } catch (_writeErr) {
+            // Ignore write errors in restricted contexts
+          }
           return { key: legacyKey, raw: legacyRaw, migrated: true };
         }
       }
@@ -56,7 +61,7 @@
       const saved = readSavedReadoutState();
       if (!saved || !saved.raw) return false;
       const parsed = JSON.parse(saved.raw);
-      return Boolean(parsed && (parsed.headerCompact ?? parsed.shellCollapsed));
+      return Boolean(parsed && (parsed.headerCompact ?? parsed.shellCollapsed ?? parsed.compactView));
     } catch (_e) {
       return false;
     }
