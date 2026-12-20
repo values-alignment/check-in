@@ -185,6 +185,7 @@
         leadership: true,
       },
       shellCollapsed: false,
+      compactView: false,
       tableFlipped: false,
       tablePinned: false,
       otherQualitiesExpanded: false,
@@ -192,15 +193,21 @@
     };
   }
 
+  function clampScore(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 3;
+    return Math.max(1, Math.min(5, Math.round(n)));
+  }
+
   function loadAndMigrateState() {
     const defaults = createDefaultState();
     try {
-      let raw = localStorage.getItem(STORAGE_KEY);
+      let raw = window.localStorage.getItem(STORAGE_KEY);
       let migratedFromLegacy = false;
 
       if (!raw) {
         for (const legacyKey of LEGACY_STORAGE_KEYS) {
-          const candidate = localStorage.getItem(legacyKey);
+          const candidate = window.localStorage.getItem(legacyKey);
           if (candidate) {
             raw = candidate;
             migratedFromLegacy = true;
@@ -212,7 +219,7 @@
       if (!raw) return defaults;
 
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.scores) return defaults;
+      if (!parsed || typeof parsed !== 'object' || !parsed.scores) return defaults;
 
       const migratedIndex =
         typeof parsed.activeQualityIndex === 'number'
@@ -228,9 +235,26 @@
           ? parsed.completedFactors
           : {};
 
+      const normalizedScores = {};
+      FACTORS.forEach((f) => {
+        const src = parsed.scores[f.id] || {};
+        normalizedScores[f.id] = {
+          insideOut: clampScore(src.insideOut),
+          insiderSeam: clampScore(src.insiderSeam),
+          outsideIn: clampScore(src.outsideIn),
+          leadership: clampScore(src.leadership),
+        };
+      });
+
+      const collapsedFlag = Boolean(parsed.shellCollapsed ?? parsed.compactView);
+
       const merged = {
         ...defaults,
         ...parsed,
+        stage: ['welcome', 'lenses', 'factors', 'results'].includes(parsed.stage)
+          ? parsed.stage
+          : defaults.stage,
+        context: typeof parsed.context === 'string' ? parsed.context : '',
         activeQualityIndex: Math.max(0, Math.min(FACTORS.length - 1, migratedIndex)),
         completedQualities: { ...migratedCompleted },
         selectedLenses: {
@@ -241,7 +265,10 @@
           ...defaults.visiblePerspectives,
           ...(parsed.visiblePerspectives || {}),
         },
+        shellCollapsed: collapsedFlag,
+        compactView: collapsedFlag,
         otherQualitiesExpanded: Boolean(parsed.otherQualitiesExpanded),
+        scores: normalizedScores,
       };
 
       delete merged.activeFactorIndex;
@@ -252,11 +279,11 @@
         typeof parsed.activeFactorIndex === 'number' ||
         (parsed.completedFactors && !parsed.completedQualities)
       ) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       }
 
       return merged;
-    } catch (e) {
+    } catch (_err) {
       return defaults;
     }
   }
@@ -265,8 +292,11 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+      state.compactView = Boolean(state.shellCollapsed);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_err) {
+      // Ignore storage access errors in restricted contexts
+    }
   }
 
   function getActiveLenses() {
@@ -280,6 +310,14 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function escapeRtf(value) {
+    return String(value ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\{/g, '\\{')
+      .replace(/\}/g, '\\}')
+      .replace(/[\u0080-\uffff]/g, (ch) => `\\u${ch.charCodeAt(0)}?`);
   }
 
   // DOM References (merged wizard + readout hooks)
@@ -354,8 +392,14 @@
   }
 
   function applyShellCollapseState(collapsed, notify = false) {
-    state.shellCollapsed = !!collapsed;
+    state.shellCollapsed = Boolean(collapsed);
+    state.compactView = state.shellCollapsed;
     saveState();
+
+    document.documentElement.dataset.ch2e2View = state.shellCollapsed ? 'compact' : 'full';
+    document.documentElement.classList.toggle('ch2e2-compact', state.shellCollapsed);
+    document.body?.classList.toggle('ch2e2-compact', state.shellCollapsed);
+    document.body?.classList.toggle('is-compact', state.shellCollapsed);
 
     if (wizardProgressBar) {
       wizardProgressBar.classList.toggle('is-collapsed', state.shellCollapsed);
@@ -366,10 +410,19 @@
     if (appFooter) {
       appFooter.classList.toggle('is-collapsed', state.shellCollapsed);
     }
-    if (btnToggleAppShell) {
-      btnToggleAppShell.setAttribute('aria-expanded', String(!state.shellCollapsed));
-      btnToggleAppShell.textContent = state.shellCollapsed ? 'Full View' : 'Compact View';
-    }
+
+    const compactButtons = document.querySelectorAll(
+      '#btn-compact-view, #btn-toggle-app-shell, [data-ch2e2-compact-toggle], [data-view-toggle]'
+    );
+    compactButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(state.shellCollapsed));
+      btn.setAttribute('aria-expanded', String(!state.shellCollapsed));
+      btn.dataset.viewMode = state.shellCollapsed ? 'compact' : 'full';
+      const labelTarget = btn.querySelector('[data-view-label]') || btn;
+      if (labelTarget && !btn.dataset.keepLabel) {
+        labelTarget.textContent = state.shellCollapsed ? 'Full View' : 'Compact View';
+      }
+    });
 
     if (state.shellCollapsed && isHeaderCompact && appHeader) {
       isHeaderCompact = false;
@@ -410,7 +463,7 @@
     () => {
       if (!scrollTicking) {
         scrollTicking = true;
-        requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
           updateHeaderCompactOnScroll();
           scrollTicking = false;
         });
@@ -433,7 +486,7 @@
   window.addEventListener(
     'orientationchange',
     () =>
-      setTimeout(() => {
+      window.setTimeout(() => {
         syncHeaderToken();
         if (state.stage === 'results') {
           renderPentadChart();
@@ -451,8 +504,8 @@
     if (toastBanner) {
       toastBanner.textContent = message;
       toastBanner.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
         toastBanner.classList.add('hidden');
       }, 3200);
     }
@@ -518,6 +571,7 @@
     wizardProgressBar.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-jump-stage');
+        if (!target) return;
         state.stage = target;
         saveState();
         renderStage();
@@ -548,7 +602,7 @@
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(syncHeaderToken, 60);
+    window.setTimeout(syncHeaderToken, 60);
   }
 
   function showCompletionScreen() {
@@ -563,7 +617,7 @@
   function renderStep1Lenses() {
     if (!step1LensGrid) return;
     step1LensGrid.innerHTML = PERSPECTIVES.map((p) => {
-      const isSelected = !!state.selectedLenses[p.id];
+      const isSelected = Boolean(state.selectedLenses[p.id]);
       return `
         <button
           type="button"
@@ -603,6 +657,7 @@
     step1LensGrid.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-select-lens');
+        if (!id) return;
         const currentlySelected = Object.values(state.selectedLenses).filter(Boolean).length;
         if (state.selectedLenses[id] && currentlySelected <= 1) {
           showToast('Keep at least one viewpoint selected for your check-in');
@@ -621,7 +676,7 @@
     const activeLenses = getActiveLenses();
     factorTabsEl.innerHTML = FACTORS.map((f, idx) => {
       const isActive = idx === state.activeQualityIndex;
-      const isDone = !!state.completedQualities[f.id];
+      const isDone = Boolean(state.completedQualities[f.id]);
       const sum = activeLenses.reduce((acc, p) => acc + state.scores[f.id][p.id], 0);
       const avg = (sum / activeLenses.length).toFixed(1);
       return `
@@ -651,7 +706,7 @@
     factorTabsEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetIdx = Number(btn.getAttribute('data-factor-index'));
-        if (targetIdx === state.activeQualityIndex) return;
+        if (Number.isNaN(targetIdx) || targetIdx === state.activeQualityIndex) return;
         const previousQuality = FACTORS[state.activeQualityIndex];
         state.completedQualities[previousQuality.id] = true;
         state.activeQualityIndex = targetIdx;
@@ -768,7 +823,8 @@
       perspectivesContainer.querySelectorAll('input[type="range"]').forEach((slider) => {
         slider.addEventListener('input', (e) => {
           const pId = e.target.getAttribute('data-perspective-id');
-          const newVal = Number(e.target.value);
+          if (!pId) return;
+          const newVal = clampScore(e.target.value);
           state.scores[factor.id][pId] = newVal;
           const badge = document.getElementById(`val-badge-${pId}`);
           if (badge) badge.textContent = `${newVal} / 5`;
@@ -793,8 +849,8 @@
 
   function syncCardAndTableLayout() {
     if (!frameMapView || !frameTableView) return;
-    const isPinned = !!state.tablePinned;
-    const isFlipped = !!state.tableFlipped;
+    const isPinned = Boolean(state.tablePinned);
+    const isFlipped = Boolean(state.tableFlipped);
 
     if (isPinned) {
       frameMapView.classList.remove('hidden');
@@ -915,7 +971,7 @@
     const activeLenses = getActiveLenses();
     legendTogglesEl.innerHTML = activeLenses
       .map((p) => {
-        const isVisible = state.visiblePerspectives[p.id];
+        const isVisible = Boolean(state.visiblePerspectives[p.id]);
         const chipStyle = isVisible
           ? `background-color:${p.chipBg}; border-color:${p.chipBorder}; color:#231a2e;`
           : `background-color:#f4f0f9; border-color:#d9cfe6; color:#5a5168;`;
@@ -947,6 +1003,7 @@
     legendTogglesEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pId = btn.getAttribute('data-toggle-perspective');
+        if (!pId) return;
         state.visiblePerspectives[pId] = !state.visiblePerspectives[pId];
         saveState();
         renderLegendToggles();
@@ -977,7 +1034,7 @@
       };
     }
 
-    let svgParts = [];
+    const svgParts = [];
     for (let level = 1; level <= 5; level++) {
       const ringPoints = FACTORS.map((f, idx) => {
         const r = (level / 5) * baseMaxRadius * f.weight;
@@ -1377,55 +1434,54 @@
       lines.push(`- ${f.name}${f.isAnchor ? ' (Foundation)' : ''}: ${f.twoWeekHabit}`);
     });
 
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
   function downloadWordRtf() {
     const diag = computeDiagnostics();
-    const contextLine = (state.context.trim() || 'General CH²E² Check-In').replace(/[\{}]/g, '');
-    const dateStr = new Date().toLocaleDateString();
+    const contextLine = escapeRtf(state.context.trim() || 'General CH²E² Check-In');
+    const dateStr = escapeRtf(new Date().toLocaleDateString());
 
     const rowsRtf = diag.factorStats
       .map((item) => {
         const { factor, scores, spread } = item;
         const lensBreakdown = diag.activeLenses
-          .map((p) => `${p.primaryTitle} = ${scores[p.id]}/5`)
+          .map((p) => `${escapeRtf(p.primaryTitle)} = ${scores[p.id]}/5`)
           .join(', ');
-        return `\b ${factor.name}${factor.isAnchor ? ' (Foundation)' : ''}\b0 : ${lensBreakdown} (Gap: ${spread})\par `;
+        return `\\b ${escapeRtf(factor.name)}${factor.isAnchor ? ' (Foundation)' : ''}\\b0 : ${lensBreakdown} (Gap: ${spread})\\par `;
       })
       .join('');
 
     const promptsRtf = FACTORS.map(
-      (f) => `\b ${f.name}:\b0 ${f.nextStepPrompt.replace(/[\{}]/g, '')}\par `
+      (f) => `\\b ${escapeRtf(f.name)}:\\b0 ${escapeRtf(f.nextStepPrompt)}\\par `
     ).join('');
 
     const habitsRtf = FACTORS.map(
       (f) =>
-        `\b ${f.name}${f.isAnchor ? ' (Foundation)' : ''}:\b0 ${f.twoWeekHabit.replace(/[\{}]/g, '')}\par `
+        `\\b ${escapeRtf(f.name)}${f.isAnchor ? ' (Foundation)' : ''}:\\b0 ${escapeRtf(f.twoWeekHabit)}\\par `
     ).join('');
 
     const rtfContent =
-      `{\rtf1\ansi\deff0` +
-      `{\fonttbl{\f0 Helvetica;}}` +
-      `\fs32\b CH2E2 Check-In Report\b0\fs22\par ` +
-      `\par ` +
-      `\b Context:\b0 ${contextLine}\par ` +
-      `\b Date:\b0 ${dateStr}\par ` +
-      `\b Status:\b0 ${diag.bifurcation}\par ` +
-      `\b CH2E2 Score:\b0 ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance anchored)\par ` +
-      `\b Biggest Gap:\b0 ${diag.largestGapFactor.factor.name} (${diag.largestGapFactor.spread} pts)\par ` +
-      `\par ` +
-      `\fs24\b Check-In by the Numbers\b0\fs22\par ` +
-      `\par ` +
+      `{\\rtf1\\ansi\\deff0` +
+      `{\\fonttbl{\\f0 Helvetica;}}` +
+      `\\fs32\\b CH\\u178?E\\u178? Check-In Report\\b0\\fs22\\par ` +
+      `\\par ` +
+      `\\b Context:\\b0 ${contextLine}\\par ` +
+      `\\b Date:\\b0 ${dateStr}\\par ` +
+      `\\b Status:\\b0 ${escapeRtf(diag.bifurcation)}\\par ` +
+      `\\b CH\\u178?E\\u178? Score:\\b0 ${diag.overallWeightedIndex.toFixed(1)} / 5.0 (Honour & Endurance anchored)\\par ` +
+      `\\b Biggest Gap:\\b0 ${escapeRtf(diag.largestGapFactor.factor.name)} (${diag.largestGapFactor.spread} pts)\\par ` +
+      `\\par ` +
+      `\\fs24\\b Check-In by the Numbers\\b0\\fs22\\par ` +
+      `\\par ` +
       rowsRtf +
-      `\par ` +
-      `\fs24\b Next Step Prompts (Score-Free)\b0\fs22\par ` +
-      `\par ` +
+      `\\par ` +
+      `\\fs24\\b Next Step Prompts (Score-Free)\\b0\\fs22\\par ` +
+      `\\par ` +
       promptsRtf +
-      `\par ` +
-      `\fs24\b 2-Week Test Habits\b0\fs22\par ` +
-      `\par ` +
+      `\\par ` +
+      `\\fs24\\b 2-Week Test Habits\\b0\\fs22\\par ` +
+      `\\par ` +
       habitsRtf +
       `}`;
 
@@ -1600,9 +1656,9 @@
     const btn = event.target.closest('[data-rate-perspective]');
     if (!btn) return;
     const pId = btn.getAttribute('data-rate-perspective');
-    const val = Number(btn.getAttribute('data-rate-value'));
+    const val = clampScore(btn.getAttribute('data-rate-value'));
     const factor = FACTORS[state.activeQualityIndex];
-    if (!pId || Number.isNaN(val) || !factor) return;
+    if (!pId || !factor) return;
     state.scores[factor.id][pId] = val;
     saveState();
     renderFactorTabs();
@@ -1645,9 +1701,10 @@
   });
 
   document.getElementById('btn-reset')?.addEventListener('click', () => {
-    const keepShellCollapsed = !!state.shellCollapsed;
+    const keepShellCollapsed = Boolean(state.shellCollapsed);
     state = createDefaultState();
     state.shellCollapsed = keepShellCollapsed;
+    state.compactView = keepShellCollapsed;
     if (contextInput) contextInput.value = '';
     saveState();
     applyShellCollapseState(state.shellCollapsed, false);
@@ -1670,7 +1727,7 @@
   document.getElementById('btn-modal-print-now')?.addEventListener('click', () => {
     try {
       window.print();
-    } catch (err) {
+    } catch (_err) {
       showToast('Use your browser or device share/print menu to save PDF');
     }
   });
@@ -1678,6 +1735,11 @@
   document.getElementById('btn-modal-download-rtf')?.addEventListener('click', downloadWordRtf);
   pdfModal?.addEventListener('click', (e) => {
     if (e.target === pdfModal) closePdfPreviewModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pdfModal && !pdfModal.classList.contains('hidden')) {
+      closePdfPreviewModal();
+    }
   });
   document.getElementById('btn-close-preview')?.addEventListener('click', () => {
     if (exportPreviewPanel) exportPreviewPanel.hidden = true;
@@ -1688,7 +1750,7 @@
     try {
       await navigator.clipboard.writeText(summary);
       showToast('Check-in summary copied to clipboard');
-    } catch (err) {
+    } catch (_err) {
       openExportPreview(summary);
       showToast('Summary opened in preview for copying');
     }
@@ -1703,7 +1765,7 @@
   document.getElementById('btn-copy')?.addEventListener('click', triggerCopySummary);
   document.getElementById('btn-results-copy')?.addEventListener('click', triggerCopySummary);
 
-  applyShellCollapseState(!!state.shellCollapsed, false);
+  applyShellCollapseState(Boolean(state.shellCollapsed), false);
   syncHeaderToken();
   renderStage();
 })();
