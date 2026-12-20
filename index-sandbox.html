@@ -1,462 +1,340 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ch2e2-view="full">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CH²E² — Values Alignment &amp; Working Relationships</title>
-  <meta
-    name="description"
-    content="CH²E² is a practical check-in framework for seeing whether what you, your team / department, or organization says it values actually matches how work gets done day to day."
-  />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <title>CH²E² — Values Alignment &amp; Check-In</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    :root {
+      --ch2e2-bg: #f7f4fb;
+      --ch2e2-surface: #ffffff;
+      --ch2e2-surface-soft: #f4f0f9;
+      --ch2e2-border: #d9cfe6;
+      --ch2e2-ink: #231a2e;
+      --ch2e2-muted: #5a5168;
+      --ch2e2-accent: #7851a9;
+      --ch2e2-accent-dark: #5e3c89;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--ch2e2-bg);
+      color: var(--ch2e2-ink);
+      line-height: 1.5;
+    }
+
+    .ch2e2-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .ch2e2-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--ch2e2-border);
+      transition: padding 180ms ease;
+    }
+
+    .ch2e2-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .ch2e2-brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ch2e2-brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ch2e2-ink);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .ch2e2-pronunciation {
+      font-size: 0.92rem;
+      color: var(--ch2e2-muted);
+      font-weight: 500;
+    }
+
+    .ch2e2-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ch2e2-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--ch2e2-border);
+      background: var(--ch2e2-surface);
+      color: var(--ch2e2-ink);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .ch2e2-btn:hover {
+      background: var(--ch2e2-surface-soft);
+      border-color: var(--ch2e2-accent);
+    }
+
+    .ch2e2-btn-primary {
+      background: var(--ch2e2-accent);
+      border-color: var(--ch2e2-accent);
+      color: #ffffff;
+    }
+
+    .ch2e2-btn-primary:hover {
+      background: var(--ch2e2-accent-dark);
+      border-color: var(--ch2e2-accent-dark);
+    }
+
+    .ch2e2-hero {
+      padding: 44px 0 28px;
+    }
+
+    .ch2e2-card {
+      background: var(--ch2e2-surface);
+      border: 1px solid var(--ch2e2-border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .ch2e2-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .ch2e2-factor-card {
+      background: var(--ch2e2-surface-soft);
+      border: 1px solid var(--ch2e2-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .ch2e2-footer {
+      border-top: 1px solid var(--ch2e2-border);
+      background: var(--ch2e2-surface);
+      padding: 24px 0;
+      margin-top: 36px;
+    }
+
+    .ch2e2-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ch2e2-social-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ch2e2-social-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ch2e2-border);
+      background: var(--ch2e2-surface-soft);
+      color: var(--ch2e2-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .ch2e2-social-badge:hover {
+      border-color: var(--ch2e2-accent);
+      background: #ece5f6;
+    }
+
+    .ch2e2-social-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .ch2e2-social-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    /* Compact View Rules */
+    html.ch2e2-compact .ch2e2-header-inner,
+    body.ch2e2-compact .ch2e2-header-inner {
+      padding: 8px 0;
+    }
+
+    html.ch2e2-compact .ch2e2-pronunciation,
+    body.ch2e2-compact .ch2e2-pronunciation {
+      font-size: 0.82rem;
+    }
+
+    html.ch2e2-compact .ch2e2-hero,
+    body.ch2e2-compact .ch2e2-hero {
+      padding: 20px 0 12px;
+    }
+
+    html.ch2e2-compact .ch2e2-card,
+    body.ch2e2-compact .ch2e2-card {
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+    }
+
+    html.ch2e2-compact .ch2e2-secondary-detail,
+    body.ch2e2-compact .ch2e2-secondary-detail {
+      display: none;
+    }
+
+    html.ch2e2-compact .ch2e2-footer,
+    body.ch2e2-compact .ch2e2-footer {
+      padding: 14px 0;
+      margin-top: 18px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#faf8fc] text-[#231a2e]" data-storage-key="ch2e2-final-5files">
-
-  <!-- Top Navigation Shell -->
-  <header id="site-header" class="sticky top-0 z-30 bg-[#faf8fc]/95 backdrop-blur border-b border-[#d9cfe6]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-3">
-      <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5">
-        <a href="#top" class="flex items-start sm:items-center gap-2 sm:gap-2.5 group min-w-0 flex-1">
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-[#7851a9] text-white shrink-0 mt-0.5 sm:mt-0">
-            CH²E²
-          </span>
-          <span style="font-size: clamp(0.75rem, 1.8vw, 0.875rem);" class="font-medium tracking-tight leading-snug text-[#5a5168] group-hover:text-[#231a2e] transition break-words">
-            Check whether stated values match how work gets done day to day.
-          </span>
-        </a>
-
-        <button
-          id="btn-toggle-header-collapsed"
-          type="button"
-          aria-expanded="false"
-          aria-controls="site-header-nav"
-          class="hidden px-3 py-1.5 rounded-full text-xs font-semibold text-[#6a4399] hover:bg-[#ede7f5] bg-[#f4f0f9] border border-[#d9cfe6] transition cursor-pointer shrink-0 whitespace-nowrap"
-        >
-          Full View
-        </button>
+<body>
+  <header class="ch2e2-header" id="ch2e2-header">
+    <div class="ch2e2-container ch2e2-header-inner">
+      <div class="ch2e2-brand-wrap">
+        <a class="ch2e2-brand" href="index.html">CH²E²</a>
+        <span class="ch2e2-pronunciation">pronounced (chee)</span>
       </div>
-
-      <nav id="site-header-nav" aria-label="Primary sections" class="w-full pt-2 border-t border-[#ebe4f2] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <a href="#research" data-nav-target="research" class="nav-link px-3 py-1.5 rounded-full text-[#5a5168] hover:text-[#231a2e] hover:bg-[#ede7f5] transition">
-            How It Works
-          </a>
-          <a href="#pentad" data-nav-target="pentad" class="nav-link px-3 py-1.5 rounded-full text-[#5a5168] hover:text-[#231a2e] hover:bg-[#ede7f5] transition">
-            Five Qualities
-          </a>
-          <a href="#about" data-nav-target="about" class="nav-link px-3 py-1.5 rounded-full text-[#5a5168] hover:text-[#231a2e] hover:bg-[#ede7f5] transition">
-            Bio
-          </a>
-          <a href="#writing" data-nav-target="writing" class="nav-link px-3 py-1.5 rounded-full text-[#5a5168] hover:text-[#231a2e] hover:bg-[#ede7f5] transition">
-            Writing
-          </a>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <a
-            href="./app.html"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shadow-sm shrink-0 whitespace-nowrap"
-          >
-            <span>Launch Check-In Tool</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <button
-            id="btn-toggle-header"
-            type="button"
-            aria-expanded="true"
-            aria-controls="site-header-nav"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold text-[#6a4399] hover:text-[#231a2e] bg-[#f4f0f9] hover:bg-[#ede7f5] border border-[#d9cfe6] transition cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            Compact View
-          </button>
-        </div>
+      <nav class="ch2e2-nav" aria-label="Primary navigation">
+        <button
+          type="button"
+          id="btn-compact-view"
+          class="ch2e2-btn"
+          data-ch2e2-compact-toggle
+          data-view-toggle
+          aria-pressed="false"
+          aria-expanded="true"
+        >
+          <span data-view-label>Compact View</span>
+        </button>
+        <a class="ch2e2-btn ch2e2-btn-primary" href="app.html">Begin Check-In</a>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-8 space-y-6">
-
-    <!-- Hero Section -->
-    <section class="bg-white border border-[#d9cfe6] rounded-3xl p-6 sm:p-10 shadow-sm">
-      <div class="max-w-3xl">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#6a4399] mb-2">
-          This framework enables you to:
-        </p>
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#231a2e] leading-[1.12] mb-5">
-          Spot where alignment on values across you, your team/department, and the organization helps the people you serve.
+  <main class="ch2e2-container">
+    <section class="ch2e2-hero">
+      <div class="ch2e2-card">
+        <h1 style="margin: 0 0 10px; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15;">
+          Values Alignment &amp; Relational Check-In
         </h1>
-
-        <div class="space-y-4 text-base sm:text-lg text-[#5a5168] leading-relaxed mb-7">
-          <p>
-            <strong class="font-semibold text-[#231a2e]">CH²E²</strong> is a practical check-in framework for seeing whether what you, your team / department, or organization says it values actually matches how work gets done day to day.
-          </p>
-          <p>
-            When priorities pull apart—like when you’re trying to solve a customer’s real problem while your department is focused on hitting numbers, or when public image comes before supporting staff—you feel the strain. A 3-minute CH²E² check-in compares your view side by side with your team, department, or organization so you can see where things already click, where friction is building, and what one small shift could improve next.
-          </p>
-        </div>
-
-        <div id="what-is-chee" class="mb-7 pt-5 border-t border-[#d9cfe6]">
-          <ul class="space-y-2.5 text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-            <li class="flex items-start gap-2.5">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-              <span>
-                <strong class="text-[#231a2e]">Values Alignment:</strong> Checking whether stated promises and actual day-to-day behavior match up.
-              </span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-              <span>
-                <strong class="text-[#231a2e]">Friendship Viewpoint:</strong> Using five everyday qualities of strong working relationships—Cooperation, Honour, Harmony, Endurance, and Enthusiasm—to spot where trust or effort is breaking down.
-              </span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-              <span>
-                <strong class="text-[#231a2e]">Check-In:</strong> A quick, structured self-check from your seat that maps where different viewpoints agree or clash so you have clear facts for a constructive conversation.
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <a
-            href="./app.html"
-            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm sm:text-base font-bold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shadow-sm"
-          >
-            <span>Start Your 3-Minute Check-In</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a
-            href="#research"
-            class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm sm:text-base font-semibold bg-[#f4f0f9] text-[#6a4399] border border-[#d9cfe6] hover:bg-[#ede7f5] transition"
-          >
-            <span>See How It Works (Under the Hood)</span>
-          </a>
+        <p style="margin: 0 0 18px; color: var(--ch2e2-muted); max-width: 68ch;">
+          Compare everyday work, shared commitments, and direction across five weighted qualities—Cooperation, Honour, Harmony, Endurance, and Enthusiasm.
+        </p>
+        <div class="ch2e2-secondary-detail" style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a class="ch2e2-btn ch2e2-btn-primary" href="app.html">Start CH²E² Check-In</a>
         </div>
       </div>
     </section>
 
-    <!-- Section 01: How It Works (Under the Hood) -->
-    <section id="research" class="bg-white border border-[#d9cfe6] rounded-3xl p-6 sm:p-8 shadow-sm">
-      <div class="max-w-3xl mb-6">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#6a4399] mb-2">
-          01 · How It Works (Under the Hood)
-        </p>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#231a2e] mb-3">
-          Why Where You Sit Changes What You See
-        </h2>
-        <p class="text-sm sm:text-base text-[#5a5168] leading-relaxed mb-2">
-          Every organization makes a promise to the people it serves—and to the people who do the work. Depending on your role, you see a different side of how that promise shows up day to day.
-        </p>
-        <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-          Originating in Kelvin Patterson’s 2013–2014 SCAD MFA Design Management thesis,
-          <em>Engagement Through Friendship</em>, his framework—CH²E²—looks at three everyday angles where promises and daily work either stay in sync or pull apart:
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
-            <h3 class="text-sm font-bold text-[#231a2e]">
-              1. Doing the Work <span class="font-normal text-[#5a5168]">(Your Day-to-Day Reality)</span>
-            </h3>
-          </div>
-          <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-            From your seat, you see what it actually takes to solve a customer’s problem—and whether your tools, workflows, and team support match what the organization promises to the people it serves.
+    <section class="ch2e2-card" aria-label="Five CH²E² qualities">
+      <h2 style="margin: 0 0 14px; font-size: 1.25rem;">Five CH²E² Qualities</h2>
+      <div class="ch2e2-grid">
+        <div class="ch2e2-factor-card">
+          <strong>Cooperation (C)</strong>
+          <p class="ch2e2-secondary-detail" style="margin: 6px 0 0; color: var(--ch2e2-muted); font-size: 0.92rem;">
+            Sharing work and coordinating steps cleanly.
           </p>
         </div>
-
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#6a4399]"></span>
-            <h3 class="text-sm font-bold text-[#231a2e]">
-              2. Receiving the Experience <span class="font-normal text-[#5a5168]">(People You Serve &amp; the Public)</span>
-            </h3>
-          </div>
-          <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-            From the outside looking in, the people you serve and the public judge the organization by what they actually experience—not by slogans, press releases, or internal targets.
+        <div class="ch2e2-factor-card">
+          <strong>Honour (H · Foundation)</strong>
+          <p class="ch2e2-secondary-detail" style="margin: 6px 0 0; color: var(--ch2e2-muted); font-size: 0.92rem;">
+            Matching everyday decisions to stated commitments.
           </p>
         </div>
-
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-5">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#3e9b6e]"></span>
-            <h3 class="text-sm font-bold text-[#231a2e]">
-              3. Working in the Middle <span class="font-normal text-[#5a5168]">(Where Rules &amp; Metrics Meet Real People)</span>
-            </h3>
-          </div>
-          <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-            When you sit between leadership targets and real human needs, you feel the pull from both sides—like trying to fix a customer’s root issue while your department prioritizes hitting quotas, or putting care into daily service while leadership focuses on outward image over supporting staff.
+        <div class="ch2e2-factor-card">
+          <strong>Harmony (H)</strong>
+          <p class="ch2e2-secondary-detail" style="margin: 6px 0 0; color: var(--ch2e2-muted); font-size: 0.92rem;">
+            Resolving friction without gridlock or bottlenecks.
           </p>
         </div>
-      </div>
-
-      <div class="mt-6 bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-5 sm:p-6">
-        <h3 class="text-base sm:text-lg font-extrabold text-[#231a2e] mb-1.5">
-          What Spotting the Gap Lets You Do
-        </h3>
-        <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed mb-4">
-          A gap isn’t a blame game or a personal scorecard—it’s a clear map of where expectations and everyday reality are pulling apart so you can take practical action:
-        </p>
-        <ul class="space-y-2.5 text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-            <span><strong class="text-[#231a2e]">Show where work is getting stuck:</strong> Point to specific shared steps, rushed timelines, or conflicting priorities instead of carrying the frustration alone.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-            <span><strong class="text-[#231a2e]">Compare expectations vs. daily reality:</strong> Put your view side by side with your team, department, or organization so everyone can see where promises and practice line up or diverge.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 w-2 h-2 rounded-full bg-[#7851a9] shrink-0"></span>
-            <span><strong class="text-[#231a2e]">Pick one realistic fix to test:</strong> Agree on one concrete change to try over the next couple of weeks, then run another quick check-in to see if alignment improves.</span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Section 02: What the Check-In Measures (Ordered C -> H -> H -> E -> E) -->
-    <section id="pentad" class="bg-white border border-[#d9cfe6] rounded-3xl p-6 sm:p-8 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-[#6a4399] mb-2">
-            02 · What the Check-In Measures
-          </p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#231a2e]">
-            Five Qualities of Strong Working Relationships
-          </h2>
-          <p class="text-xs sm:text-sm text-[#5a5168] mt-2 max-w-2xl leading-relaxed">
-            In the 3-minute check-in, you’ll rate how well these five everyday qualities—which are core to CH²E²—hold up across you, your team, your department, and your organization.
-          </p>
-          <p class="text-xs sm:text-sm text-[#5a5168] mt-2 max-w-2xl leading-relaxed">
-            You will notice that <strong class="font-semibold text-[#231a2e]">Honour</strong> and <strong class="font-semibold text-[#231a2e]">Endurance</strong> anchor the framework. Keeping promises and working at a sustainable pace holds the other three qualities together, strengthening the overall relationship.
+        <div class="ch2e2-factor-card">
+          <strong>Endurance (E · Foundation)</strong>
+          <p class="ch2e2-secondary-detail" style="margin: 6px 0 0; color: var(--ch2e2-muted); font-size: 0.92rem;">
+            Sustaining steady pace without burnout or heroics.
           </p>
         </div>
-        <a
-          href="./app.html"
-          class="text-xs sm:text-sm font-bold text-[#6a4399] hover:underline inline-flex items-center gap-1 shrink-0"
-        >
-          <span>Rate these 5 qualities in the check-in tool</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <!-- Quality 1: Cooperation (C) -->
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#d9cfe6] text-xs font-extrabold text-[#231a2e]">
-                C
-              </span>
-              <span class="text-[11px] font-semibold text-[#5a5168]">Sharing the Load</span>
-            </div>
-            <h3 class="text-base font-bold text-[#231a2e] mb-1.5">Cooperation</h3>
-            <p class="text-xs text-[#5a5168] leading-relaxed">
-              Helping each other solve customer problems rather than passing delays or extra work onto the next person.
-            </p>
-          </div>
-        </div>
-
-        <!-- Quality 2: Honour (H · Foundation) -->
-        <div class="bg-[#fcf3df] border border-[#e8b04b] rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e8b04b] text-xs font-extrabold text-[#b45309]">
-                H
-              </span>
-              <span class="text-[11px] font-bold text-[#b45309]">Foundation</span>
-            </div>
-            <h3 class="text-base font-bold text-[#231a2e] mb-1.5">Honour — Keeping Promises</h3>
-            <p class="text-xs text-[#5a5168] leading-relaxed">
-              Matching everyday decisions and actions to what is promised—<em>even when chasing performance numbers on paper looks better.</em>
-            </p>
-          </div>
-        </div>
-
-        <!-- Quality 3: Harmony (H) -->
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#d9cfe6] text-xs font-extrabold text-[#231a2e]">
-                H
-              </span>
-              <span class="text-[11px] font-semibold text-[#5a5168]">Working Through Differences</span>
-            </div>
-            <h3 class="text-base font-bold text-[#231a2e] mb-1.5">Harmony</h3>
-            <p class="text-xs text-[#5a5168] leading-relaxed">
-              Resolving disagreements and tricky customer cases smoothly without rigid rules or gridlock getting in the way.
-            </p>
-          </div>
-        </div>
-
-        <!-- Quality 4: Endurance (E · Foundation) -->
-        <div class="bg-[#fcf3df] border border-[#e8b04b] rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#e8b04b] text-xs font-extrabold text-[#b45309]">
-                E
-              </span>
-              <span class="text-[11px] font-bold text-[#b45309]">Foundation</span>
-            </div>
-            <h3 class="text-base font-bold text-[#231a2e] mb-1.5">Endurance — Sustainable Pace</h3>
-            <p class="text-xs text-[#5a5168] leading-relaxed">
-              Holding up under steady pressure over time without relying on late nights, burning out, or constant heroics.
-            </p>
-          </div>
-        </div>
-
-        <!-- Quality 5: Enthusiasm (E) -->
-        <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#d9cfe6] text-xs font-extrabold text-[#231a2e]">
-                E
-              </span>
-              <span class="text-[11px] font-semibold text-[#5a5168]">Genuine Care &amp; Energy</span>
-            </div>
-            <h3 class="text-base font-bold text-[#231a2e] mb-1.5">Enthusiasm</h3>
-            <p class="text-xs text-[#5a5168] leading-relaxed">
-              Bringing real care and constructive energy to the work rather than just checking boxes or going through the motions.
-            </p>
-          </div>
+        <div class="ch2e2-factor-card">
+          <strong>Enthusiasm (E)</strong>
+          <p class="ch2e2-secondary-detail" style="margin: 6px 0 0; color: var(--ch2e2-muted); font-size: 0.92rem;">
+            Bringing genuine care and energy to shared work.
+          </p>
         </div>
       </div>
     </section>
-
-    <!-- Section 03 & 04: Behind the Framework + Related Writing & Thinking -->
-    <div id="bio-writing" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Behind the Framework / Author Bio -->
-      <section id="about" class="lg:col-span-5 bg-white border border-[#d9cfe6] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-[#6a4399] mb-2">
-            03 · Behind the Framework
-          </p>
-          <h2 class="text-2xl font-extrabold tracking-tight text-[#231a2e] mb-1">
-            Built for Real-World &amp; Organizational Work Relationships
-          </h2>
-          <p class="text-sm text-[#5a5168] leading-relaxed mb-4 mt-3">
-            <strong class="font-semibold text-[#231a2e]">Kelvin Patterson</strong> is a Senior Experience Designer and Product Experience Designer focused on digital platforms and human-centered systems delivery.
-          </p>
-          <p class="text-sm text-[#5a5168] leading-relaxed">
-            He first developed the <strong class="font-semibold text-[#231a2e]">CH²E²</strong> framework during his 2013–2014 MFA in Design Management at SCAD (<em>Engagement Through Friendship</em>) and refined it through years of hands-on work helping teams, departments, and organizations spot where stated promises and everyday operations drift apart.
-          </p>
-        </div>
-      </section>
-
-      <!-- Related Writing & Thinking -->
-      <section id="writing" class="lg:col-span-7 bg-white border border-[#d9cfe6] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-[#6a4399] mb-2">
-            04 · Related Writing &amp; Thinking
-          </p>
-          <h2 class="text-2xl font-extrabold tracking-tight text-[#231a2e] mb-2">
-            Articles &amp; Working Papers
-          </h2>
-          <p class="text-sm text-[#5a5168] leading-relaxed mb-5">
-            Related notes and publications on operational friction, working relationships, and practical AI workflows.
-          </p>
-
-          <div class="space-y-3">
-            <!-- CH²E² White Paper -->
-            <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6a4399]">
-                  CH²E² White Paper (Draft / Overview)
-                </span>
-              </div>
-              <h3 class="text-base font-bold text-[#231a2e] mb-1">
-                Applying CH²E² Across Healthcare, Telecommunications &amp; Service Teams
-              </h3>
-              <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-                Applying the five-quality check-in across healthcare, telecommunications, and service teams to surface operational friction early.
-              </p>
-            </div>
-
-            <!-- Beyond the Persona Prompt -->
-            <div class="bg-[#f4f0f9] border border-[#d9cfe6] rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6a4399]">
-                  LinkedIn Essay
-                </span>
-              </div>
-              <h3 class="text-sm sm:text-base font-bold text-[#231a2e] mb-1">
-                Beyond the Persona Prompt: A Functional Framework for Prompt Architecture
-              </h3>
-              <p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">
-                Looking past surface persona labels to how <strong class="font-semibold text-[#231a2e]">Identity</strong>, <strong class="font-semibold text-[#231a2e]">Methodology</strong>, and <strong class="font-semibold text-[#231a2e]">Assurance</strong> guide real analysis, process, and verification in AI workflows.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 pt-5 border-t border-[#d9cfe6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs text-[#5a5168]">
-            <strong class="text-[#231a2e]">Ready to see where expectations and daily work line up?</strong> Take the 3-minute check-in from your seat.
-          </div>
-          <a
-            href="./app.html"
-            class="w-full sm:w-auto text-center inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-bold bg-[#7851a9] text-white hover:bg-[#6a4499] transition shrink-0"
-          >
-            <span>Start Your 3-Minute Check-In</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
-
-    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-[#d9cfe6] bg-white mt-auto min-h-[48vh]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5a5168]">
-      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-        <p>CH²E² · Engagement Through Friendship Framework</p>
-        <div class="flex items-center gap-2">
-          <a
-            href="https://www.linkedin.com/in/kelvin-patterson-81866a20?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_android"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-social-badge="linkedin"
-            aria-label="LinkedIn profile"
-            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d9cfe6] bg-[#f4f0f9] text-[#6a4399] font-semibold hover:bg-[#ede7f5] transition"
-          >
-            <span class="social-icon-slot" aria-hidden="true"></span>
-            <span>LinkedIn</span>
-          </a>
-          <a
-            href="https://share.google/hAnmH3yJrbZirEubz"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-social-badge="behance"
-            aria-label="Behance portfolio"
-            class="social-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d9cfe6] bg-[#f4f0f9] text-[#6a4399] font-semibold hover:bg-[#ede7f5] transition"
-          >
-            <span class="social-icon-slot" aria-hidden="true"></span>
-            <span>Behance</span>
-          </a>
-        </div>
+  <footer class="ch2e2-footer">
+    <div class="ch2e2-container ch2e2-footer-inner">
+      <div style="font-size: 0.92rem; color: var(--ch2e2-muted);">
+        <strong style="color: var(--ch2e2-ink);">CH²E²</strong> · Values Alignment Framework
       </div>
-      <div class="flex items-center gap-4 shrink-0">
-        <a href="#top" class="hover:text-[#231a2e] transition">Back to top ↑</a>
-        <a href="./app.html" class="font-semibold text-[#6a4399] hover:underline">Start Your 3-Minute Check-In →</a>
+      <div class="ch2e2-social-links" aria-label="Social media profiles">
+        <a
+          class="ch2e2-social-badge"
+          data-social-network="behance"
+          href="https://www.behance.net/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Behance"
+        >
+          <span>Behance</span>
+        </a>
+        <a
+          class="ch2e2-social-badge"
+          data-social-network="linkedin"
+          href="https://www.linkedin.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn"
+        >
+          <span>LinkedIn</span>
+        </a>
       </div>
     </div>
   </footer>
 
-  <!-- Smooth Scroll, Collapsible Header, Social Icons & Active Section Navigation Script -->
-  <script src="./js/index.js"></script>
+  <script src="js/index.js" defer></script>
 </body>
 </html>
