@@ -284,3 +284,20 @@ input[type="range"][data-unrated="true"] {
   opacity: 0.65;
   accent-color: var(--ink-muted);
 }
+/* Scroll-collapse header tagline animation */
+#app-header-tagline {
+  display: inline;
+  opacity: 1;
+  transition: opacity 220ms ease, max-width 260ms ease;
+}
+
+#app-header.is-compact #app-header-tagline {
+  display: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app-header-tagline {
+    transition: none;
+  }
+}
