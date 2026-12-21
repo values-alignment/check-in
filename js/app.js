@@ -7,15 +7,6 @@
   const STORAGE_KEY = 'ch2e2-final-5files';
   const LEGACY_STORAGE_KEYS = [
     'ch2e2_strict_structure',
-    'ch2e2_checkin_state_v8',
-    'ch2e2_checkin_state_v7',
-    'ch2e2_checkin_state_v6',
-    'ch2e2_checkin_state_v5',
-    'ch2e2_checkin_state_v4',
-    'ch2e2_checkin_state_v3',
-    'ch2e2_checkin_state_v2',
-    'ch2e2_checkin_state_v1',
-    'ch2e2_checkin_state',
   ];
   const COMPACT_ENTER_Y = 80;
   const COMPACT_EXIT_Y = 24;
@@ -516,7 +507,9 @@
   function setSelectedLenses(ids) {
     const allowed = new Set(ids);
     PERSPECTIVES.forEach((p) => {
-      state.selectedLenses[p.id] = allowed.has(p.id);
+      const isSelected = allowed.has(p.id);
+      state.selectedLenses[p.id] = isSelected;
+      state.visiblePerspectives[p.id] = isSelected;
     });
     saveState();
     renderStep1Lenses();
@@ -565,6 +558,7 @@
         const id = btn.getAttribute('data-select-lens');
         if (!id) return;
         state.selectedLenses[id] = !state.selectedLenses[id];
+        state.visiblePerspectives[id] = state.selectedLenses[id];
         saveState();
         renderStep1Lenses();
       });
@@ -948,7 +942,7 @@
       .filter((item) => item.quality.id !== diag.focusItem.quality.id)
       .map(
         (item) =>
-          `<div class="flex items-center justify-between rounded-lg border border-[#d9cfe6] bg-white px-3 py-2 text-xs"><span class="font-semibold text-[#231a2e]">${escapeHtml(item.quality.name)}</span><span class="font-mono-num text-[#5a5168]">${item.hasRatings ? `Avg ${item.avg.toFixed(1)}` : 'Blank'} · Gap ${item.spread.toFixed(1)}</span></div>`
+          `<div class="rounded-lg border border-[#d9cfe6] bg-white px-3.5 py-2.5 text-xs space-y-1"><div class="font-bold text-[#231a2e]">${escapeHtml(item.quality.name)}${item.quality.isAnchor ? ' · Foundation' : ''}</div><p class="text-[#5a5168] leading-relaxed">${escapeHtml(item.quality.twoWeekHabit)}</p><p class="text-[#5a5168] italic">Next step: ${escapeHtml(item.quality.nextStepPrompt)}</p></div>`
       )
       .join('');
   }
@@ -1005,7 +999,7 @@
       `CH²E² readout: ${readoutStr} (Honour & Endurance anchored at 1.5×)`,
       `Focus Next Step · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit}`,
       '',
-      'SCORES BY QUALITY (1–5):',
+      'RATINGS BY QUALITY (1–5):',
     ];
     diag.qualityStats.forEach((item) => {
       const seatParts = diag.selectedLenses.map((p) => {
@@ -1151,6 +1145,9 @@
     renderStage();
   });
   document.getElementById('btn-view-my-results')?.addEventListener('click', () => {
+    PERSPECTIVES.forEach((p) => {
+      state.visiblePerspectives[p.id] = Boolean(state.selectedLenses[p.id]);
+    });
     state.stage = 'results';
     saveState();
     renderStage();
