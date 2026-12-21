@@ -185,6 +185,9 @@ text-decoration: none;
 .is-collapsed {
 display: none;
 }
+.hidden {
+display: none;
+}
 .factor-card-flash {
 animation: ch2e2-flash 450ms ease-out;
 }
