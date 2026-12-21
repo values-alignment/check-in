@@ -301,3 +301,23 @@ input[type="range"][data-unrated="true"] {
     transition: none;
   }
 }
+
+/* Landing page jump links: clear the sticky header, then stop 16px above the card
+   (24px on screens 640px+, where card padding steps up from 24px to 32px). 8px grid. */
+#top {
+  scroll-margin-top: var(--app-header-height);
+}
+#research,
+#pentad,
+#about,
+#writing {
+  scroll-margin-top: calc(var(--app-header-height) + 1rem);
+}
+@media (min-width: 640px) {
+  #research,
+  #pentad,
+  #about,
+  #writing {
+    scroll-margin-top: calc(var(--app-header-height) + 1.5rem);
+  }
+}
