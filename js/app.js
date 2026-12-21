@@ -66,10 +66,10 @@
       name: 'Cooperation',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Sharing the work and coordinating steps cleanly rather than passing delays or extra duties along.',
-      twoWeekHabit: 'Name one shared project or recurring step each week and confirm ownership and follow-through together before work begins.',
-      exampleAction: 'Review acceptance criteria together at draft stage.',
-      nextStepPrompt: 'Where would clarifying shared steps early prevent unnecessary rework or delays?',
+      subtitle: 'sharing the work and keeping tasks moving cleanly together',
+      twoWeekHabit: 'Before a shared piece of work starts, take two minutes together to confirm who owns each step and what "done" looks like.',
+      exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I'll pull the draft together by Tuesday; you'll review and send it on Wednesday."',
+      nextStepPrompt: 'From [lower viewpoint], getting shared work across the line feels less coordinated than it appears to be from [higher viewpoint]. That gap usually shows up when each side thinks the other has the next step covered, leaving tasks quietly delayed or duplicated.',
       prompts: {
         insideOut: 'Personally: Do work, projects, and duties get the cooperation needed to finish steps cleanly?',
         insiderSeam: 'Within your team: Are responsibilities shared and followed through on instead of passing delays along?',
@@ -83,10 +83,10 @@
       name: 'Honour',
       weight: 1.5,
       isAnchor: true,
-      subtitle: 'Matching everyday decisions and actions to shared commitments—even when shortcuts look faster on paper.',
-      twoWeekHabit: 'Pause before closing a task or project to confirm that what was delivered matches the commitment that was actually promised.',
-      exampleAction: 'Summarize owners and due dates in one bulleted recap.',
-      nextStepPrompt: 'Which shared commitment feels hardest to keep in practice right now?',
+      subtitle: 'matching everyday decisions to what you actually committed to or promised',
+      twoWeekHabit: 'Before wrapping up a piece of work, pause to check that what you are delivering matches what was originally promised—and flag any change early.',
+      exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we're leaving out X for now and picking it up next week—does that still work?"',
+      nextStepPrompt: 'From [lower viewpoint], everyday actions feel further from stated promises than they appear to be from [higher viewpoint]. That disconnect often happens when deadlines or shortcuts quietly override what was originally agreed.',
       prompts: {
         insideOut: 'Personally: Can everyday work, duties, and responsibilities stay aligned with what was promised without cutting corners?',
         insiderSeam: 'Within your team: Do everyday decisions match the shared commitments made on projects and duties?',
@@ -100,10 +100,10 @@
       name: 'Harmony',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Working through disagreements and tricky steps smoothly without rigid rules or gridlock getting in the way.',
-      twoWeekHabit: 'Run a 5-minute "clear the air early" check whenever priorities collide or a shared step feels stuck.',
-      exampleAction: 'Align incentive notes with stated team priorities.',
-      nextStepPrompt: 'Where would a quick conversation surface friction before it builds into gridlock?',
+      subtitle: 'working through disagreements early before friction builds',
+      twoWeekHabit: 'When priorities collide or a shared step feels stuck, take five minutes right away to clear the air instead of waiting for a bigger meeting.',
+      exampleAction: 'Send a brief message like: "I think we're pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
+      nextStepPrompt: 'From [lower viewpoint], raising tricky issues or disagreements feels harder than it appears to be from [higher viewpoint]. That gap usually forms when unspoken tension lingers beneath the surface until a small disagreement turns into gridlock.',
       prompts: {
         insideOut: 'Personally: Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
         insiderSeam: 'Within your team: Are disagreements and edge cases worked through constructively across shared duties?',
@@ -117,10 +117,10 @@
       name: 'Endurance',
       weight: 1.5,
       isAnchor: true,
-      subtitle: 'Holding up under steady pressure over time without relying on late nights, burnout, or constant heroics.',
-      twoWeekHabit: 'Protect one realistic boundary per week by dropping or rescheduling low-value duties before adding new work.',
-      exampleAction: 'Cap sprint scope when review queues exceed two days.',
-      nextStepPrompt: 'What recurring strain or overloaded schedule would need to shift to keep the pace sustainable?',
+      subtitle: 'holding up at a sustainable pace over time',
+      twoWeekHabit: 'Protect one realistic boundary before saying yes to new work.',
+      exampleAction: 'When a new request lands mid-week, pause and agree on what gets paused, pushed back, or shifted first—instead of quietly absorbing it into your evenings or squeezing it between existing commitments.',
+      nextStepPrompt: 'From [lower viewpoint], the pace feels harder to sustain than it appears to be from [higher viewpoint]. That kind of disconnect usually happens when goals and timelines look manageable from a distance, while the day-to-day reality of carrying the work feels much heavier.',
       prompts: {
         insideOut: 'Personally: Is the day-to-day pace of work, projects, and duties sustainable without constant strain?',
         insiderSeam: 'Within your team: Can quality follow-through hold up over time without relying on last-minute heroics?',
@@ -134,10 +134,10 @@
       name: 'Enthusiasm',
       weight: 1.0,
       isAnchor: false,
-      subtitle: 'Bringing genuine care and constructive energy to work rather than just checking boxes or going through the motions.',
-      twoWeekHabit: 'Start one weekly check-in by naming a concrete piece of work or follow-through that made a real difference.',
-      exampleAction: 'Tie a routine task back to its real-world outcome.',
-      nextStepPrompt: 'What part of the work still energizes effort—and what feels purely mechanical?',
+      subtitle: 'bringing genuine care and energy to the work',
+      twoWeekHabit: 'Open one weekly check-in by calling out one specific piece of work or follow-through that genuinely helped someone.',
+      exampleAction: 'Instead of a generic "good job team," say: "Catching that mismatch on Wednesday saved us a whole round of rework—thank you for flagging it early."',
+      nextStepPrompt: 'From [lower viewpoint], day-to-day energy and care feel thinner than they appear to be from [higher viewpoint]. That gap tends to happen when people are busy checking boxes and keeping things moving, without much room to notice what actually made a difference.',
       prompts: {
         insideOut: 'Personally: Does day-to-day work invite genuine care and constructive energy?',
         insiderSeam: 'Within your team: Is genuine care and energy visible in shared projects rather than going through the motions?',
@@ -924,13 +924,112 @@
     };
   }
 
+  const SEAT_VANTAGE_LABELS = {
+    insideOut: 'where you sit day to day',
+    insiderSeam: 'the team level',
+    outsideIn: 'the department level',
+    leadership: 'the organization level',
+  };
+
+  function getFoundationNote(quality) {
+    if (quality.id === 'honour') {
+      return 'Keeping shared promises is one of the two foundations of this framework—alongside a sustainable pace (Endurance). When promises start to slip under pressure, cooperation, harmony, and enthusiasm become much harder to hold together. Steady this first before taking on extra commitments.';
+    }
+    if (quality.id === 'endurance') {
+      return 'A sustainable pace is one of the two foundations of this framework—alongside keeping promises (Honour). When either one is strained, cooperation, harmony, and enthusiasm get harder to maintain no matter how good people's intentions are. Before taking on extra work or trying to fix everything at once, focus on steadying the pace here first.';
+    }
+    return '';
+  }
+
+  function buildSingleVantageSummary(diag) {
+    if (diag.selectedLenses.length !== 1) return null;
+    const seat = diag.selectedLenses[0];
+    if (!seat) return null;
+    const seatLabel = SEAT_VANTAGE_LABELS[seat.id] || seat.primaryTitle.toLowerCase();
+    const rated = diag.qualityStats
+      .map((item) => ({ quality: item.quality, val: item.scores[seat.id] }))
+      .filter((x) => typeof x.val === 'number');
+    if (rated.length === 0) {
+      return {
+        heading: `Single-Vantage Snapshot · ${seat.primaryTitle}`,
+        body: `Right now you are looking from ${seatLabel} alone, with no ratings entered yet. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
+      };
+    }
+    const sorted = [...rated].sort((a, b) => b.val - a.val);
+    const highestVal = sorted[0].val;
+    const lowestVal = sorted[sorted.length - 1].val;
+    const strongest = sorted.filter((x) => x.val === highestVal).map((x) => x.quality);
+    const strained = sorted.filter((x) => x.val === lowestVal).map((x) => x.quality);
+    const strongestText = strongest
+      .map((q) => `${q.name} (${q.subtitle})`)
+      .join(' and ');
+    const strainedText = strained
+      .map((q) => `${q.name} (${q.subtitle})`)
+      .join(' and ');
+    return {
+      heading: `Single-Vantage Snapshot · ${seat.primaryTitle}`,
+      body: `Right now you are looking from ${seatLabel} alone. From this vantage point, ${strongestText} holds up best, while ${strainedText} carries the most strain. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
+    };
+  }
+
+  function buildFrictionNarrative(diag) {
+    const focusQ = diag.focusItem.quality;
+    if (diag.selectedLenses.length <= 1) {
+      return null;
+    }
+    const seatEntries = diag.selectedLenses
+      .map((p) => ({ lens: p, val: diag.focusItem.scores[p.id] }))
+      .filter((x) => typeof x.val === 'number');
+    const lowerLens = seatEntries.length > 0 ? [...seatEntries].sort((a, b) => a.val - b.val)[0].lens : diag.selectedLenses[0];
+    const higherLens =
+      seatEntries.length > 1
+        ? [...seatEntries].sort((a, b) => b.val - a.val)[0].lens
+        : diag.selectedLenses[diag.selectedLenses.length - 1];
+    const lowerLabel = SEAT_VANTAGE_LABELS[lowerLens.id] || lowerLens.primaryTitle.toLowerCase();
+    const higherLabel = SEAT_VANTAGE_LABELS[higherLens.id] || higherLens.primaryTitle.toLowerCase();
+    const template = focusQ.nextStepPrompt
+      .replace('[lower viewpoint]', lowerLabel)
+      .replace('[higher viewpoint]', higherLabel);
+    if (diag.largestGapQuality.spread >= 2) {
+      return {
+        heading: `Where Friction Lives · ${focusQ.name}`,
+        body: template,
+      };
+    }
+    return {
+      heading: 'Where Things Stand · Aligned and Holding Steady',
+      body: `Across your selected viewpoints, expectations and day-to-day reality are moving in the same general direction. ${focusQ.name} (${focusQ.subtitle}) has the most room to tighten up next.`,
+    };
+  }
+
   function buildInsightCardsHtml(diag) {
     if (diag.ratedCount === 0) {
       return `<div class="p-4 rounded-2xl bg-[#f4f0f9] border border-[#d9cfe6] text-xs sm:text-sm text-[#231a2e]">No ratings entered yet. Select viewpoints in Step 1 and rate one or more qualities in Step 2 to generate your CH²E² readout.</div>`;
     }
-    return QUALITIES.map(
-      (q) => `<div class="p-3 rounded-xl bg-[#faf8fc] border border-[#d9cfe6] text-xs"><strong class="text-[#231a2e]">${escapeHtml(q.name)}:</strong> ${escapeHtml(q.twoWeekHabit)}</div>`
-    ).join('');
+    const cards = [];
+    const singleVantage = buildSingleVantageSummary(diag);
+    if (singleVantage) {
+      cards.push(
+        `<div class="p-4 rounded-2xl bg-[#f4f0f9] border border-[#d9cfe6] space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#6a4399]">${escapeHtml(singleVantage.heading)}</div><p class="text-xs sm:text-sm text-[#231a2e] leading-relaxed">${escapeHtml(singleVantage.body)}</p></div>`
+      );
+    }
+    const focusQ = diag.focusItem.quality;
+    const foundationNote = getFoundationNote(focusQ);
+    if (foundationNote) {
+      cards.push(
+        `<div class="p-4 rounded-2xl bg-[#fcf3df] border border-[#e8b04b] space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#b45309]">What Needs Attention First · ${escapeHtml(focusQ.name)} (Foundation)</div><p class="text-xs sm:text-sm text-[#231a2e] leading-relaxed">${escapeHtml(foundationNote)}</p></div>`
+      );
+    }
+    const friction = buildFrictionNarrative(diag);
+    if (friction) {
+      cards.push(
+        `<div class="p-4 rounded-2xl bg-[#faf8fc] border border-[#d9cfe6] space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#231a2e]">${escapeHtml(friction.heading)}</div><p class="text-xs sm:text-sm text-[#5a5168] leading-relaxed">${escapeHtml(friction.body)}</p></div>`
+      );
+    }
+    cards.push(
+      `<div class="p-4 rounded-2xl bg-white border border-[#d9cfe6] space-y-1.5"><div class="text-xs font-extrabold uppercase tracking-wider text-[#231a2e]">One Thing to Try Over the Next Two Weeks</div><p class="text-xs sm:text-sm text-[#231a2e] leading-relaxed">${escapeHtml(focusQ.twoWeekHabit)}</p><p class="text-xs text-[#5a5168] italic">For example: ${escapeHtml(focusQ.exampleAction)}</p></div>`
+    );
+    return cards.join('');
   }
 
   function renderOtherQualitiesPanel(diag) {
@@ -940,10 +1039,11 @@
     if (toggleOtherQualitiesIcon) toggleOtherQualitiesIcon.textContent = state.otherQualitiesExpanded ? '−' : '+';
     otherQualitiesPanel.innerHTML = diag.qualityStats
       .filter((item) => item.quality.id !== diag.focusItem.quality.id)
-      .map(
-        (item) =>
-          `<div class="rounded-lg border border-[#d9cfe6] bg-white px-3.5 py-2.5 text-xs space-y-1"><div class="font-bold text-[#231a2e]">${escapeHtml(item.quality.name)}${item.quality.isAnchor ? ' · Foundation' : ''}</div><p class="text-[#5a5168] leading-relaxed">${escapeHtml(item.quality.twoWeekHabit)}</p><p class="text-[#5a5168] italic">Next step: ${escapeHtml(item.quality.nextStepPrompt)}</p></div>`
-      )
+      .map((item) => {
+        const q = item.quality;
+        const foundation = getFoundationNote(q);
+        return `<div class="rounded-lg border border-[#d9cfe6] bg-white px-3.5 py-3 text-xs space-y-1.5"><div class="font-bold text-[#231a2e]">${escapeHtml(q.name)}${q.isAnchor ? ' · Foundation' : ''}</div><p class="text-[#5a5168] leading-relaxed">${escapeHtml(q.twoWeekHabit)}</p><p class="text-[#5a5168] italic">For example: ${escapeHtml(q.exampleAction)}</p>${foundation ? `<p class="text-[#b45309] leading-relaxed">${escapeHtml(foundation)}</p>` : ''}</div>`;
+      })
       .join('');
   }
 
@@ -962,7 +1062,7 @@
       if (diag.selectedLenses.length === 0) {
         singleViewpointNotice.innerHTML = `<div class="rounded-xl border border-[#d9cfe6] bg-white px-4 py-3 text-xs text-[#231a2e]" role="note">No viewpoints selected yet.</div>`;
       } else if (diag.selectedLenses.length === 1) {
-        singleViewpointNotice.innerHTML = `<div class="rounded-xl border border-[#d9cfe6] bg-white px-4 py-3 text-xs text-[#231a2e]" role="note">Single-seat snapshot (${escapeHtml(diag.selectedLenses[0].primaryTitle)}).</div>`;
+        singleViewpointNotice.innerHTML = '';
       } else {
         singleViewpointNotice.innerHTML = '';
       }
@@ -996,8 +1096,17 @@
       'CH²E² CHECK-IN SUMMARY',
       `Context: ${state.context ? state.context.trim() : 'General Check-In'}`,
       `Status: ${diag.bifurcation}`,
-      `CH²E² readout: ${readoutStr} (Honour & Endurance anchored at 1.5×)`,
-      `Focus Next Step · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit}`,
+      `CH²E² Readout: ${readoutStr}`,
+      ...(buildSingleVantageSummary(diag)
+        ? [`${buildSingleVantageSummary(diag).heading}: ${buildSingleVantageSummary(diag).body}`]
+        : []),
+      ...(getFoundationNote(diag.focusItem.quality)
+        ? [`What Needs Attention First · ${diag.focusItem.quality.name} (Foundation): ${getFoundationNote(diag.focusItem.quality)}`]
+        : []),
+      ...(buildFrictionNarrative(diag)
+        ? [`${buildFrictionNarrative(diag).heading}: ${buildFrictionNarrative(diag).body}`]
+        : []),
+      `One Thing to Try Over the Next Two Weeks · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit} For example: ${diag.focusItem.quality.exampleAction}`,
       '',
       'RATINGS BY QUALITY (1–5):',
     ];
@@ -1046,8 +1155,11 @@
     pdfModalBody.innerHTML = `
       <div class="p-4 rounded-xl bg-[#f4f0f9] border border-[#d9cfe6] text-xs space-y-1">
         <div><strong>Context:</strong> ${escapeHtml(state.context ? state.context.trim() : 'General Check-In')}</div>
-        <div><strong>CH²E² readout:</strong> ${escapeHtml(readoutStr)} · <strong>Status:</strong> ${escapeHtml(diag.bifurcation)}</div>
-        <div><strong>Focus Next Step (${escapeHtml(diag.focusItem.quality.name)}):</strong> ${escapeHtml(diag.focusItem.quality.twoWeekHabit)}</div>
+        <div><strong>CH²E² Readout:</strong> ${escapeHtml(readoutStr)} · <strong>Status:</strong> ${escapeHtml(diag.bifurcation)}</div>
+        ${buildSingleVantageSummary(diag) ? `<div><strong>${escapeHtml(buildSingleVantageSummary(diag).heading)}:</strong> ${escapeHtml(buildSingleVantageSummary(diag).body)}</div>` : ''}
+        ${getFoundationNote(diag.focusItem.quality) ? `<div><strong>What Needs Attention First · ${escapeHtml(diag.focusItem.quality.name)} (Foundation):</strong> ${escapeHtml(getFoundationNote(diag.focusItem.quality))}</div>` : ''}
+        ${buildFrictionNarrative(diag) ? `<div><strong>${escapeHtml(buildFrictionNarrative(diag).heading)}:</strong> ${escapeHtml(buildFrictionNarrative(diag).body)}</div>` : ''}
+        <div><strong>One Thing to Try Over the Next Two Weeks (${escapeHtml(diag.focusItem.quality.name)}):</strong> ${escapeHtml(diag.focusItem.quality.twoWeekHabit)} <em>For example: ${escapeHtml(diag.focusItem.quality.exampleAction)}</em></div>
       </div>
       <div class="overflow-x-auto border border-[#d9cfe6] rounded-xl">
         <table class="w-full text-left border-collapse text-xs">
