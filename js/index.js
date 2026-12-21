@@ -111,6 +111,14 @@
     }
   }
 
+  // Keeps --app-header-height equal to the real sticky header height so jump links clear it.
+  function syncHeaderToken() {
+    const header = document.getElementById('site-header');
+    if (!header) return;
+    const h = header.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--app-header-height', `${h}px`);
+  }
+
   function setCompactView(isCompact) {
     const compact = Boolean(isCompact);
     const nav = document.getElementById('site-header-nav');
@@ -134,6 +142,7 @@
       fullBtn.setAttribute('aria-expanded', String(!compact));
       fullBtn.setAttribute('aria-pressed', String(compact));
     }
+    syncHeaderToken();
   }
 
   function initCompactView() {
@@ -228,6 +237,13 @@
     initComingSoonAlerts();
     initSmoothScroll();
     initActiveNav();
+    syncHeaderToken();
+    window.addEventListener('resize', syncHeaderToken);
+    window.addEventListener('load', syncHeaderToken);
+    const siteHeader = document.getElementById('site-header');
+    if (siteHeader && 'ResizeObserver' in window) {
+      new ResizeObserver(syncHeaderToken).observe(siteHeader);
+    }
   }
 
   if (document.readyState === 'loading') {
