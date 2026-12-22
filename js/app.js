@@ -68,8 +68,8 @@
       isAnchor: false,
       subtitle: 'sharing the work and keeping tasks moving cleanly together',
       twoWeekHabit: 'Before a shared piece of work starts, take two minutes together to confirm who owns each step and what "done" looks like.',
-      exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I\'ll pull the draft together by Tuesday; you\'ll review and send it on Wednesday."',
-      nextStepPrompt: 'From [lower viewpoint], getting shared work across the line feels less coordinated than it appears to be from [higher viewpoint]. That gap usually shows up when each side thinks the other has the next step covered, leaving tasks quietly delayed or duplicated.',
+      exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I'll pull the draft together by Tuesday; you'll review and send it on Wednesday."',
+      nextStepPrompt: 'From [lower viewpoint], getting shared work across the line feels less coordinated than it appears from [higher viewpoint]. That gap usually shows up when each side thinks the other has the next step covered, leaving tasks quietly delayed or duplicated.',
       prompts: {
         insideOut: 'Personally: Do work, projects, and duties get the cooperation needed to finish steps cleanly?',
         insiderSeam: 'Within your team: Are responsibilities shared and followed through on instead of passing delays along?',
@@ -85,10 +85,10 @@
       isAnchor: true,
       subtitle: 'matching everyday decisions to what you actually committed to or promised',
       twoWeekHabit: 'Before wrapping up a piece of work, pause to check that what you are delivering matches what was originally promised—and flag any change early.',
-      exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we\'re leaving out X for now and picking it up next week—does that still work?"',
-      nextStepPrompt: 'From [lower viewpoint], everyday actions feel further from stated promises than they appear to be from [higher viewpoint]. That disconnect often happens when deadlines or shortcuts quietly override what was originally agreed.',
+      exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we're leaving out X for now and picking it up next week—does that still work?"',
+      nextStepPrompt: 'From [lower viewpoint], everyday actions feel further from stated promises than they appear from [higher viewpoint]. That disconnect often happens when deadlines or shortcuts quietly override what was originally agreed.',
       prompts: {
-        insideOut: 'Personally: Can everyday work, duties, and responsibilities stay aligned with what was promised without cutting corners?',
+        insideOut: 'Personally: Can everyday work and commitments stay aligned with what was promised without cutting corners?',
         insiderSeam: 'Within your team: Do everyday decisions match the shared commitments made on projects and duties?',
         outsideIn: 'Within your department: Does daily work follow through on stated promises and responsibilities in practice?',
         leadership: 'Within your organization: Do everyday actions and direction match stated values and shared commitments?',
@@ -102,8 +102,8 @@
       isAnchor: false,
       subtitle: 'working through disagreements early before friction builds',
       twoWeekHabit: 'When priorities collide or a shared step feels stuck, take five minutes right away to clear the air instead of waiting for a bigger meeting.',
-      exampleAction: 'Send a brief message like: "I think we\'re pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
-      nextStepPrompt: 'From [lower viewpoint], raising tricky issues or disagreements feels harder than it appears to be from [higher viewpoint]. That gap usually forms when unspoken tension lingers beneath the surface until a small disagreement turns into gridlock.',
+      exampleAction: 'Send a brief message like: "I think we're pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
+      nextStepPrompt: 'From [lower viewpoint], raising tricky issues or disagreements feels harder than it appears from [higher viewpoint]. That gap usually forms when unspoken tension lingers beneath the surface until a small disagreement turns into gridlock.',
       prompts: {
         insideOut: 'Personally: Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
         insiderSeam: 'Within your team: Are disagreements and edge cases worked through constructively across shared duties?',
@@ -120,7 +120,7 @@
       subtitle: 'holding up at a sustainable pace over time',
       twoWeekHabit: 'Protect one realistic boundary before saying yes to new work.',
       exampleAction: 'When a new request lands mid-week, pause and agree on what gets paused, pushed back, or shifted first—instead of quietly absorbing it into your evenings or squeezing it between existing commitments.',
-      nextStepPrompt: 'From [lower viewpoint], the pace feels harder to sustain than it appears to be from [higher viewpoint]. That kind of disconnect usually happens when goals and timelines look manageable from a distance, while the day-to-day reality of carrying the work feels much heavier.',
+      nextStepPrompt: 'From [lower viewpoint], the pace feels harder to sustain than it appears from [higher viewpoint]. That kind of disconnect usually happens when goals and timelines look manageable from a distance, while the day-to-day reality of carrying the work feels much heavier.',
       prompts: {
         insideOut: 'Personally: Is the day-to-day pace of work, projects, and duties sustainable without constant strain?',
         insiderSeam: 'Within your team: Can quality follow-through hold up over time without relying on last-minute heroics?',
@@ -137,7 +137,7 @@
       subtitle: 'bringing genuine care and energy to the work',
       twoWeekHabit: 'Open one weekly check-in by calling out one specific piece of work or follow-through that genuinely helped someone.',
       exampleAction: 'Instead of a generic "good job team," say: "Catching that mismatch on Wednesday saved us a whole round of rework—thank you for flagging it early."',
-      nextStepPrompt: 'From [lower viewpoint], day-to-day energy and care feel thinner than they appear to be from [higher viewpoint]. That gap tends to happen when people are busy checking boxes and keeping things moving, without much room to notice what actually made a difference.',
+      nextStepPrompt: 'From [lower viewpoint], day-to-day energy and care feel thinner than they appear from [higher viewpoint]. That gap tends to happen when people are busy checking boxes and keeping things moving, without much room to notice what actually made a difference.',
       prompts: {
         insideOut: 'Personally: Does day-to-day work invite genuine care and constructive energy?',
         insiderSeam: 'Within your team: Is genuine care and energy visible in shared projects rather than going through the motions?',
@@ -208,16 +208,14 @@
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !parsed.scores) return defaults;
-      const migratedIndex =
-        typeof parsed.activeQualityIndex === 'number'
-          ? parsed.activeQualityIndex
-          : typeof parsed.activeFactorIndex === 'number'
+      const migratedIndex = typeof parsed.activeQualityIndex === 'number'
+        ? parsed.activeQualityIndex
+        : typeof parsed.activeFactorIndex === 'number'
           ? parsed.activeFactorIndex
           : 0;
-      const migratedCompleted =
-        parsed.completedQualities && typeof parsed.completedQualities === 'object'
-          ? parsed.completedQualities
-          : parsed.completedFactors && typeof parsed.completedFactors === 'object'
+      const migratedCompleted = parsed.completedQualities && typeof parsed.completedQualities === 'object'
+        ? parsed.completedQualities
+        : parsed.completedFactors && typeof parsed.completedFactors === 'object'
           ? parsed.completedFactors
           : {};
       const normalizedScores = {};
@@ -282,10 +280,10 @@
 
   function escapeRtf(value) {
     return String(value ?? '')
-      .replace(/\\/g, '\\\\')
+      .replace(/\/g, '\\')
       .replace(/\{/g, '\\{')
       .replace(/\}/g, '\\}')
-      .replace(/[\u0080-\uffff]/g, (ch) => `\\u${ch.charCodeAt(0)}?`);
+      .replace(/[\u0080-\uffff]/g, (ch) => `\u${ch.charCodeAt(0)}?`);
   }
 
   // DOM References
@@ -447,8 +445,8 @@
             isCurrent
               ? 'bg-[#7851a9] text-white'
               : isPast
-              ? 'bg-[#ede7f5] text-[#231a2e] hover:bg-[#e1d7f0]'
-              : 'bg-white text-[#5a5168] border border-[#d9cfe6]'
+                ? 'bg-[#ede7f5] text-[#231a2e] hover:bg-[#e1d7f0]'
+                : 'bg-white text-[#5a5168] border border-[#d9cfe6]'
           }">${s.label}</button>
         `;
       })
@@ -519,24 +517,18 @@
     if (!step1LensGrid) return;
     const selectedCount = getSelectedLenses().length;
     if (lensSelectionNotice) {
-      lensSelectionNotice.textContent =
-        selectedCount === 0
-          ? 'No viewpoints selected yet — choose one or more seats below to begin rating qualities.'
-          : `${selectedCount} viewpoint${selectedCount === 1 ? '' : 's'} selected.`;
+      lensSelectionNotice.textContent = selectedCount === 0
+        ? 'No viewpoints selected yet — choose one or more seats below to begin rating qualities.'
+        : `${selectedCount} viewpoint${selectedCount === 1 ? '' : 's'} selected.`;
     }
     step1LensGrid.innerHTML = PERSPECTIVES.map((p) => {
       const isSelected = Boolean(state.selectedLenses[p.id]);
       return `
-        <button
-          type="button"
-          role="switch"
-          aria-checked="${isSelected}"
-          data-select-lens="${p.id}"
+        <button type="button" role="switch" aria-checked="${isSelected}" data-select-lens="${p.id}"
           style="${isSelected ? `background-color:${p.chipBg}; border-color:${p.chipBorder};` : ''}"
           class="p-4 rounded-2xl border text-left transition cursor-pointer flex items-start justify-between gap-3 ${
             isSelected ? 'shadow-sm' : 'bg-[#faf8fc] border-[#d9cfe6] hover:bg-[#f4f0f9]'
-          }"
-        >
+          }">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.color}"></span>
@@ -545,11 +537,9 @@
             <div class="text-xs font-medium text-[#5a5168]">${escapeHtml(p.roleLabel)}</div>
             <p class="text-xs text-[#5a5168] pt-1 leading-relaxed">${escapeHtml(p.description)}</p>
           </div>
-          <span
-            class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold border ${
-              isSelected ? 'bg-[#7851a9] text-white border-[#7851a9]' : 'bg-white text-transparent border-[#d9cfe6]'
-            }"
-          >✓</span>
+          <span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold border ${
+            isSelected ? 'bg-[#7851a9] text-white border-[#7851a9]' : 'bg-white text-transparent border-[#d9cfe6]'
+          }">✓</span>
         </button>
       `;
     }).join('');
@@ -574,19 +564,14 @@
       const vals = selectedLenses.map((p) => state.scores[q.id][p.id]).filter((v) => typeof v === 'number');
       const avgText = vals.length > 0 ? `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 5` : 'Blank';
       return `
-        <button
-          type="button"
-          role="tab"
-          aria-selected="${isActive}"
-          data-factor-index="${idx}"
+        <button type="button" role="tab" aria-selected="${isActive}" data-factor-index="${idx}"
           class="px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
             isActive
               ? 'bg-[#7851a9] text-white border-[#7851a9] shadow-sm'
               : isDone
-              ? 'bg-[#eef8f3] text-[#231a2e] border-[#a7d7bf]'
-              : 'bg-[#f4f0f9] text-[#231a2e] border-transparent hover:bg-[#ede7f5]'
-          }"
-        >
+                ? 'bg-[#eef8f3] text-[#231a2e] border-[#a7d7bf]'
+                : 'bg-[#f4f0f9] text-[#231a2e] border-transparent hover:bg-[#ede7f5]'
+          }">
           <div class="text-[11px] sm:text-xs font-extrabold truncate">${isDone && !isActive ? '✓ ' : ''}${escapeHtml(q.name)}</div>
           <div class="font-mono-num text-[10px] mt-0.5 ${isActive ? 'text-[#ede7f5]' : 'text-[#5a5168]'}">${avgText}${q.isAnchor ? ' · Foundation' : ''}</div>
         </button>
@@ -618,13 +603,8 @@
               ${[1, 2, 3, 4, 5]
                 .map(
                   (n) => `
-                    <button
-                      type="button"
-                      class="btn-secondary font-mono-num h-8 w-8 text-xs ${current === n ? 'bg-[#7851a9] text-white border-[#7851a9]' : ''}"
-                      data-rate-perspective="${p.id}"
-                      data-rate-value="${n}"
-                      aria-pressed="${String(current === n)}"
-                    >${n}</button>
+                    <button type="button" class="btn-secondary font-mono-num h-8 w-8 text-xs ${current === n ? 'bg-[#7851a9] text-white border-[#7851a9]' : ''}"
+                      data-rate-perspective="${p.id}" data-rate-value="${n}" aria-pressed="${String(current === n)}">${n}</button>
                   `
                 )
                 .join('')}
@@ -642,10 +622,9 @@
     if (factorTitle) factorTitle.textContent = `${quality.name} (${quality.code})`;
     if (factorSubtitle) factorSubtitle.textContent = quality.subtitle;
     if (qualityInstructionCue) {
-      qualityInstructionCue.textContent = `Quality ${state.activeQualityIndex + 1} of ${QUALITIES.length} · Choose 1–5 for each selected viewpoint below, then tap Next Quality.`;
+      qualityInstructionCue.textContent = 'Choose 1–5 for each selected viewpoint below, then tap Next Quality.';
     }
     factorAnchorBadge?.classList.toggle('hidden', !quality.isAnchor);
-
     if (factorStepCue && activeFactorCard) {
       if (justCompletedName && justCompletedName !== quality.name) {
         factorStepCue.textContent = `✓ Completed ${justCompletedName} — Now on ${quality.name} (${state.activeQualityIndex + 1} of ${QUALITIES.length})`;
@@ -658,7 +637,6 @@
         factorStepCue.classList.add('hidden');
       }
     }
-
     if (perspectivesContainer) {
       perspectivesContainer.innerHTML = selectedLenses
         .map((p) => {
@@ -676,31 +654,25 @@
                   </div>
                   <p class="text-xs sm:text-sm text-[#5a5168] mt-1.5 leading-relaxed">${escapeHtml(quality.prompts[p.id])}</p>
                 </div>
-                <div class="font-mono-num text-sm font-extrabold px-2.5 py-1 rounded-lg bg-white border border-[#d9cfe6] shrink-0" style="color:${isUnrated ? '#5a5168' : p.color}" id="val-badge-${p.id}">
+                <div class="font-mono-num text-sm font-extrabold px-2.5 py-1 rounded-lg bg-white border border-[#d9cfe6] shrink-0"
+                  style="color:${isUnrated ? '#5a5168' : p.color}" id="val-badge-${p.id}">
                   ${isUnrated ? 'Blank' : `${val} / 5`}
                 </div>
               </div>
               <div class="mt-3 flex items-center gap-3">
                 <span class="text-[11px] font-mono-num text-[#5a5168]">1</span>
-                <input
-                  type="range"
-                  min="1"
-                  max="5"
-                  step="1"
-                  value="${sliderValue}"
+                <input type="range" min="1" max="5" step="1" value="${sliderValue}"
                   data-unrated="${isUnrated ? 'true' : 'false'}"
                   aria-label="${escapeHtml(quality.name)} - ${escapeHtml(p.primaryTitle)}"
                   data-perspective-id="${p.id}"
                   style="--thumb-color:${p.color}"
-                  class="pentad-slider flex-1"
-                />
+                  class="pentad-slider flex-1" />
                 <span class="text-[11px] font-mono-num text-[#5a5168]">5</span>
               </div>
             </div>
           `;
         })
         .join('');
-
       perspectivesContainer.querySelectorAll('input[type="range"]').forEach((slider) => {
         slider.addEventListener('input', (e) => {
           const pId = e.target.getAttribute('data-perspective-id');
@@ -716,7 +688,6 @@
         });
       });
     }
-
     renderRatingControls(quality, selectedLenses);
     if (btnPrevFactor) btnPrevFactor.textContent = state.activeQualityIndex === 0 ? '← Back to Viewpoints' : '← Previous Quality';
     if (btnNextFactor) btnNextFactor.textContent = state.activeQualityIndex === QUALITIES.length - 1 ? 'Finish 5 Qualities →' : 'Next Quality →';
@@ -796,12 +767,15 @@
           ? `background-color:${p.chipBg}; border-color:${p.chipBorder}; color:#231a2e;`
           : 'background-color:#f4f0f9; border-color:#d9cfe6; color:#5a5168;';
         return `
-          <button type="button" aria-pressed="${isVisible}" data-toggle-perspective="${p.id}" style="${chipStyle}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
+          <button type="button" aria-pressed="${isVisible}" data-toggle-perspective="${p.id}" style="${chipStyle}"
+            class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer">
             <span class="flex items-center gap-2 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${isVisible ? p.color : '#8c8399'}"></span>
               <span class="text-xs font-bold truncate">${escapeHtml(p.primaryTitle)}</span>
             </span>
-            <span class="text-[10px] font-bold uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded-md ${isVisible ? 'bg-white/85 text-[#231a2e]' : 'bg-[#e6dff0] text-[#5a5168]'}">${isVisible ? 'Shown' : 'Hidden'}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded-md ${
+              isVisible ? 'bg-white/85 text-[#231a2e]' : 'bg-[#e6dff0] text-[#5a5168]'
+            }">${isVisible ? 'Shown' : 'Hidden'}</span>
           </button>
         `;
       })
@@ -900,17 +874,16 @@
     const weakestQuality = sortedByAvg[sortedByAvg.length - 1] || null;
     const honourStat = qualityStats.find((x) => x.quality.id === 'honour');
     const enduranceStat = qualityStats.find((x) => x.quality.id === 'endurance');
-    const foundationLow =
-      (honourStat && typeof honourStat.avg === 'number' && honourStat.avg < 3.0) ||
+    const foundationLow = (honourStat && typeof honourStat.avg === 'number' && honourStat.avg < 3.0) ||
       (enduranceStat && typeof enduranceStat.avg === 'number' && enduranceStat.avg < 3.0);
-    const bifurcation =
-      ratedCount === 0
-        ? 'Awaiting Ratings'
-        : foundationLow || largestGapQuality.spread >= 2
+    const bifurcation = ratedCount === 0
+      ? 'Awaiting Ratings'
+      : foundationLow || largestGapQuality.spread >= 2
         ? 'Consistently Strained'
         : 'Aligned and Holding Steady';
-    const focusItem =
-      selectedLenses.length > 1 && largestGapQuality.spread >= 2 ? largestGapQuality : weakestQuality || qualityStats[0];
+    const focusItem = selectedLenses.length > 1 && largestGapQuality.spread >= 2
+      ? largestGapQuality
+      : weakestQuality || qualityStats[0];
     return {
       selectedLenses,
       ratedCount,
@@ -936,7 +909,7 @@
       return 'Keeping shared promises is one of the two foundations of this framework—alongside a sustainable pace (Endurance). When promises start to slip under pressure, cooperation, harmony, and enthusiasm become much harder to hold together. Steady this first before taking on extra commitments.';
     }
     if (quality.id === 'endurance') {
-      return 'A sustainable pace is one of the two foundations of this framework—alongside keeping promises (Honour). When either one is strained, cooperation, harmony, and enthusiasm get harder to maintain no matter how good people\'s intentions are. Before taking on extra work or trying to fix everything at once, focus on steadying the pace here first.';
+      return 'A sustainable pace is one of the two foundations of this framework—alongside keeping promises (Honour). When either one is strained, cooperation, harmony, and enthusiasm get harder to maintain no matter how good people's intentions are. Before taking on extra work or trying to fix everything at once, focus on steadying the pace here first.';
     }
     return '';
   }
@@ -952,7 +925,7 @@
     if (rated.length === 0) {
       return {
         heading: `Single-Vantage Snapshot · ${seat.primaryTitle}`,
-        body: `Right now you are looking from ${seatLabel} alone, with no ratings entered yet. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
+        body: `Right now you are looking from ${seatLabel} alone, with no ratings entered yet. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department, and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
       };
     }
     const sorted = [...rated].sort((a, b) => b.val - a.val);
@@ -968,7 +941,7 @@
       .join(' and ');
     return {
       heading: `Single-Vantage Snapshot · ${seat.primaryTitle}`,
-      body: `Right now you are looking from ${seatLabel} alone. From this vantage point, ${strongestText} holds up best, while ${strainedText} carries the most strain. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
+      body: `Right now you are looking from ${seatLabel} alone. From this vantage point, ${strongestText} holds up best, while ${strainedText} carries the most strain. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department, and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
     };
   }
 
@@ -981,10 +954,7 @@
       .map((p) => ({ lens: p, val: diag.focusItem.scores[p.id] }))
       .filter((x) => typeof x.val === 'number');
     const lowerLens = seatEntries.length > 0 ? [...seatEntries].sort((a, b) => a.val - b.val)[0].lens : diag.selectedLenses[0];
-    const higherLens =
-      seatEntries.length > 1
-        ? [...seatEntries].sort((a, b) => b.val - a.val)[0].lens
-        : diag.selectedLenses[diag.selectedLenses.length - 1];
+    const higherLens = seatEntries.length > 1 ? [...seatEntries].sort((a, b) => b.val - a.val)[0].lens : diag.selectedLenses[diag.selectedLenses.length - 1];
     const lowerLabel = SEAT_VANTAGE_LABELS[lowerLens.id] || lowerLens.primaryTitle.toLowerCase();
     const higherLabel = SEAT_VANTAGE_LABELS[higherLens.id] || higherLens.primaryTitle.toLowerCase();
     const template = focusQ.nextStepPrompt
@@ -1050,19 +1020,21 @@
   function renderResultsStage() {
     const diag = computeDiagnostics();
     if (metricWeightedAvg) {
-      metricWeightedAvg.textContent = typeof diag.overallWeightedIndex === 'number' ? `${diag.overallWeightedIndex.toFixed(1)} / 5` : 'Blank';
+      metricWeightedAvg.textContent = typeof diag.overallWeightedIndex === 'number'
+        ? `${diag.overallWeightedIndex.toFixed(1)} / 5`
+        : 'Blank';
     }
     if (metricMaxGap) metricMaxGap.textContent = diag.ratedCount > 0 ? `${diag.largestGapQuality.spread} pt` : 'Blank';
     if (metricMaxGapName) {
-      metricMaxGapName.textContent = diag.ratedCount > 0 ? `Widest on ${diag.largestGapQuality.quality.name}` : 'No ratings yet';
+      metricMaxGapName.textContent = diag.ratedCount > 0
+        ? `Widest on ${diag.largestGapQuality.quality.name}`
+        : 'No ratings yet';
     }
     if (metricTopFactor) metricTopFactor.textContent = diag.strongestQuality ? diag.strongestQuality.quality.name : 'Blank';
     if (readoutBifurcation) readoutBifurcation.textContent = diag.bifurcation;
     if (singleViewpointNotice) {
       if (diag.selectedLenses.length === 0) {
         singleViewpointNotice.innerHTML = `<div class="rounded-xl border border-[#d9cfe6] bg-white px-4 py-3 text-xs text-[#231a2e]" role="note">No viewpoints selected yet.</div>`;
-      } else if (diag.selectedLenses.length === 1) {
-        singleViewpointNotice.innerHTML = '';
       } else {
         singleViewpointNotice.innerHTML = '';
       }
@@ -1091,21 +1063,17 @@
 
   function buildPlainTextReport() {
     const diag = computeDiagnostics();
-    const readoutStr = typeof diag.overallWeightedIndex === 'number' ? `${diag.overallWeightedIndex.toFixed(1)} / 5.0` : 'Blank';
+    const readoutStr = typeof diag.overallWeightedIndex === 'number'
+      ? `${diag.overallWeightedIndex.toFixed(1)} / 5.0`
+      : 'Blank';
     const lines = [
       'CH²E² CHECK-IN SUMMARY',
       `Context: ${state.context ? state.context.trim() : 'General Check-In'}`,
       `Status: ${diag.bifurcation}`,
       `CH²E² Readout: ${readoutStr}`,
-      ...(buildSingleVantageSummary(diag)
-        ? [`${buildSingleVantageSummary(diag).heading}: ${buildSingleVantageSummary(diag).body}`]
-        : []),
-      ...(getFoundationNote(diag.focusItem.quality)
-        ? [`What Needs Attention First · ${diag.focusItem.quality.name} (Foundation): ${getFoundationNote(diag.focusItem.quality)}`]
-        : []),
-      ...(buildFrictionNarrative(diag)
-        ? [`${buildFrictionNarrative(diag).heading}: ${buildFrictionNarrative(diag).body}`]
-        : []),
+      ...(buildSingleVantageSummary(diag) ? [`${buildSingleVantageSummary(diag).heading}: ${buildSingleVantageSummary(diag).body}`] : []),
+      ...(getFoundationNote(diag.focusItem.quality) ? [`What Needs Attention First · ${diag.focusItem.quality.name} (Foundation): ${getFoundationNote(diag.focusItem.quality)}`] : []),
+      ...(buildFrictionNarrative(diag) ? [`${buildFrictionNarrative(diag).heading}: ${buildFrictionNarrative(diag).body}`] : []),
       `One Thing to Try Over the Next Two Weeks · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit} For example: ${diag.focusItem.quality.exampleAction}`,
       '',
       'RATINGS BY QUALITY (1–5):',
@@ -1119,12 +1087,14 @@
       const gapText = item.hasRatings ? `${item.spread} pt` : '—';
       lines.push(`- ${item.quality.name} (${item.quality.code}): ${seatParts.join(' | ')} | Avg ${avgText} | Gap ${gapText}`);
     });
-    return lines.join('\n');
+    return lines.join('
+');
   }
 
   function downloadWordRtf() {
     const text = escapeRtf(buildPlainTextReport());
-    const rtf = `{\\rtf1\\ansi\\deff0 ${text.replace(/\n/g, '\\par ')}}`;
+    const rtf = `{\rtf1\ansi\deff0 ${text.replace(/
+/g, '\par ')}}`;
     const blob = new Blob([rtf], { type: 'application/rtf' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1140,7 +1110,9 @@
   function openPdfPreviewModal() {
     if (!pdfModal || !pdfModalBody) return;
     const diag = computeDiagnostics();
-    const readoutStr = typeof diag.overallWeightedIndex === 'number' ? `${diag.overallWeightedIndex.toFixed(1)} / 5` : 'Blank';
+    const readoutStr = typeof diag.overallWeightedIndex === 'number'
+      ? `${diag.overallWeightedIndex.toFixed(1)} / 5`
+      : 'Blank';
     const rowsHtml = diag.qualityStats
       .map((item) => {
         const cells = diag.selectedLenses
@@ -1294,12 +1266,14 @@
     }
     openPdfPreviewModal();
   }
+
   document.getElementById('btn-modal-print-now')?.addEventListener('click', () => window.print());
   document.getElementById('btn-modal-close')?.addEventListener('click', () => pdfModal?.classList.add('hidden'));
   document.getElementById('btn-modal-download-rtf')?.addEventListener('click', downloadWordRtf);
   document.getElementById('btn-close-preview')?.addEventListener('click', () => {
     if (exportPreviewPanel) exportPreviewPanel.hidden = true;
   });
+
   async function triggerCopySummary() {
     const summary = buildPlainTextReport();
     try {
@@ -1312,6 +1286,7 @@
       }
     }
   }
+
   ['btn-print', 'btn-print-pdf', 'btn-results-print'].forEach((id) =>
     document.getElementById(id)?.addEventListener('click', handlePrintPdfAction)
   );
