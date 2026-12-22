@@ -280,10 +280,10 @@
 
   function escapeRtf(value) {
     return String(value ?? '')
-      .replace(/\/g, '\\')
+      .replace(/\\/g, '\\\\')
       .replace(/\{/g, '\\{')
       .replace(/\}/g, '\\}')
-      .replace(/[\u0080-\uffff]/g, (ch) => `\u${ch.charCodeAt(0)}?`);
+      .replace(/[\u0080-\uffff]/g, (ch) => `\\u${ch.charCodeAt(0)}?`);
   }
 
   // DOM References
@@ -1087,14 +1087,12 @@
       const gapText = item.hasRatings ? `${item.spread} pt` : '—';
       lines.push(`- ${item.quality.name} (${item.quality.code}): ${seatParts.join(' | ')} | Avg ${avgText} | Gap ${gapText}`);
     });
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
   function downloadWordRtf() {
     const text = escapeRtf(buildPlainTextReport());
-    const rtf = `{\rtf1\ansi\deff0 ${text.replace(/
-/g, '\par ')}}`;
+    const rtf = `{\\rtf1\\ansi\\deff0 ${text.replace(/\n/g, '\\par ')}}`;
     const blob = new Blob([rtf], { type: 'application/rtf' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
