@@ -118,7 +118,7 @@ transition: background-color 150ms ease, color 150ms ease, border-color 150ms ea
 #btn-copy:hover,
 #btn-results-copy:hover {
 background-color: var(--color-primary-soft);
-color: var(--ink-link-hover);
+color: var(--color-primary-dark);
 border-color: var(--color-primary-dark);
 }
 .btn-secondary:active,
@@ -221,20 +221,6 @@ padding: 0.35rem 0.55rem;
 font-size: 0.7rem;
 }
 }
-/* Pentad chart framing & equal padding guard */
-#pentad-map-frame {
-padding: 16px;
-}
-@media (min-width: 640px) {
-#pentad-map-frame {
-padding: 24px;
-}
-}
-#pentad-svg {
-display: block;
-width: 100%;
-height: auto;
-}
 /* Compact header state & #top link underline guard */
 body.header-compact #site-header-nav {
 display: none !important;
@@ -302,7 +288,7 @@ page-break-inside: avoid;
 display: block !important;
 }
 #pentad-map-frame {
-padding: 16px !important;
+padding: 0.5rem !important;
 }
 #pentad-svg {
 max-width: 100% !important;
