@@ -68,7 +68,7 @@
       isAnchor: false,
       subtitle: 'sharing the work and keeping tasks moving cleanly together',
       twoWeekHabit: 'Before a shared piece of work starts, take two minutes together to confirm who owns each step and what "done" looks like.',
-      exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I'll pull the draft together by Tuesday; you'll review and send it on Wednesday."',
+      exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I\'ll pull the draft together by Tuesday; you\'ll review and send it on Wednesday."',
       nextStepPrompt: 'From [lower viewpoint], getting shared work across the line feels less coordinated than it appears from [higher viewpoint]. That gap usually shows up when each side thinks the other has the next step covered, leaving tasks quietly delayed or duplicated.',
       prompts: {
         insideOut: 'Personally: Do work, projects, and duties get the cooperation needed to finish steps cleanly?',
@@ -85,7 +85,7 @@
       isAnchor: true,
       subtitle: 'matching everyday decisions to what you actually committed to or promised',
       twoWeekHabit: 'Before wrapping up a piece of work, pause to check that what you are delivering matches what was originally promised—and flag any change early.',
-      exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we're leaving out X for now and picking it up next week—does that still work?"',
+      exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we\'re leaving out X for now and picking it up next week—does that still work?"',
       nextStepPrompt: 'From [lower viewpoint], everyday actions feel further from stated promises than they appear from [higher viewpoint]. That disconnect often happens when deadlines or shortcuts quietly override what was originally agreed.',
       prompts: {
         insideOut: 'Personally: Can everyday work and commitments stay aligned with what was promised without cutting corners?',
@@ -102,7 +102,7 @@
       isAnchor: false,
       subtitle: 'working through disagreements early before friction builds',
       twoWeekHabit: 'When priorities collide or a shared step feels stuck, take five minutes right away to clear the air instead of waiting for a bigger meeting.',
-      exampleAction: 'Send a brief message like: "I think we're pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
+      exampleAction: 'Send a brief message like: "I think we\'re pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
       nextStepPrompt: 'From [lower viewpoint], raising tricky issues or disagreements feels harder than it appears from [higher viewpoint]. That gap usually forms when unspoken tension lingers beneath the surface until a small disagreement turns into gridlock.',
       prompts: {
         insideOut: 'Personally: Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
@@ -909,7 +909,7 @@
       return 'Keeping shared promises is one of the two foundations of this framework—alongside a sustainable pace (Endurance). When promises start to slip under pressure, cooperation, harmony, and enthusiasm become much harder to hold together. Steady this first before taking on extra commitments.';
     }
     if (quality.id === 'endurance') {
-      return 'A sustainable pace is one of the two foundations of this framework—alongside keeping promises (Honour). When either one is strained, cooperation, harmony, and enthusiasm get harder to maintain no matter how good people's intentions are. Before taking on extra work or trying to fix everything at once, focus on steadying the pace here first.';
+      return 'A sustainable pace is one of the two foundations of this framework—alongside keeping promises (Honour). When either one is strained, cooperation, harmony, and enthusiasm get harder to maintain no matter how good people\'s intentions are. Before taking on extra work or trying to fix everything at once, focus on steadying the pace here first.';
     }
     return '';
   }
