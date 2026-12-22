@@ -565,15 +565,15 @@
       const avgText = vals.length > 0 ? `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 5` : 'Blank';
       return `
         <button type="button" role="tab" aria-selected="${isActive}" data-factor-index="${idx}"
-          class="px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
+          class="shrink-0 sm:shrink min-w-[92px] sm:min-w-0 px-2 sm:px-1.5 py-2 rounded-xl text-center transition border cursor-pointer ${
             isActive
               ? 'bg-[#7851a9] text-white border-[#7851a9] shadow-sm'
               : isDone
                 ? 'bg-[#eef8f3] text-[#231a2e] border-[#a7d7bf]'
                 : 'bg-[#f4f0f9] text-[#231a2e] border-transparent hover:bg-[#ede7f5]'
           }">
-          <div class="text-[11px] sm:text-xs font-extrabold truncate">${isDone && !isActive ? '✓ ' : ''}${escapeHtml(q.name)}</div>
-          <div class="font-mono-num text-[10px] mt-0.5 ${isActive ? 'text-[#ede7f5]' : 'text-[#5a5168]'}">${avgText}${q.isAnchor ? ' · Foundation' : ''}</div>
+          <div class="text-[11px] sm:text-xs font-extrabold whitespace-nowrap truncate">${isDone && !isActive ? '✓ ' : ''}${escapeHtml(q.name)}</div>
+          <div class="font-mono-num text-[9.5px] sm:text-[10px] mt-0.5 whitespace-nowrap ${isActive ? 'text-[#ede7f5]' : 'text-[#5a5168]'}">${avgText}${q.isAnchor ? ' · Base' : ''}</div>
         </button>
       `;
     }).join('');
