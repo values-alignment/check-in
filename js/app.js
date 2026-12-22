@@ -15,7 +15,7 @@
     {
       id: 'insideOut',
       primaryTitle: 'You',
-      roleLabel: 'Personally · Doing the Work Day to Day',
+      roleLabel: 'Doing the Work Day to Day',
       shortLabel: 'You',
       color: '#7851a9',
       fill: 'rgba(120, 81, 169, 0.16)',
@@ -26,7 +26,7 @@
     {
       id: 'insiderSeam',
       primaryTitle: 'Your Team',
-      roleLabel: 'Within Your Team · Shared Steps & Follow-Through',
+      roleLabel: 'Shared Steps & Follow-Through',
       shortLabel: 'Your Team',
       color: '#3e9b6e',
       fill: 'rgba(62, 155, 110, 0.16)',
@@ -37,7 +37,7 @@
     {
       id: 'outsideIn',
       primaryTitle: 'Your Department',
-      roleLabel: 'Within Your Department · Priorities & Shared Commitments',
+      roleLabel: 'Priorities & Shared Commitments',
       shortLabel: 'Your Department',
       color: '#5a5168',
       fill: 'rgba(90, 81, 104, 0.14)',
@@ -48,7 +48,7 @@
     {
       id: 'leadership',
       primaryTitle: 'Leadership / Organization',
-      roleLabel: 'Within Your Organization · Stated Promises & Direction',
+      roleLabel: 'Stated Promises & Direction',
       shortLabel: 'Organization',
       color: '#b45309',
       fill: 'rgba(180, 83, 9, 0.14)',
@@ -71,10 +71,10 @@
       exampleAction: 'At the start of a weekly check-in, pick one recurring task and agree out loud: "I\'ll pull the draft together by Tuesday; you\'ll review and send it on Wednesday."',
       nextStepPrompt: 'From [lower viewpoint], getting shared work across the line feels less coordinated than it appears from [higher viewpoint]. That gap usually shows up when each side thinks the other has the next step covered, leaving tasks quietly delayed or duplicated.',
       prompts: {
-        insideOut: 'Personally: Do work, projects, and duties get the cooperation needed to finish steps cleanly?',
-        insiderSeam: 'Within your team: Are responsibilities shared and followed through on instead of passing delays along?',
-        outsideIn: 'Within your department: Do different groups coordinate steps smoothly around shared commitments?',
-        leadership: 'Within your organization: Do priorities and direction support shared follow-through on projects and duties?',
+        insideOut: 'Personally · Do work, projects, and duties get the support needed to finish successfully?',
+        insiderSeam: 'Within Your Team · Are responsibilities shared and followed through instead of passing delays along?',
+        outsideIn: 'Within Your Department · Do different groups coordinate steps smoothly around shared commitments?',
+        leadership: 'Within Your Organization · Does the direction help shared work move smoothly across the finish line?',
       },
     },
     {
@@ -88,10 +88,10 @@
       exampleAction: 'If plans change in the middle of an ongoing project or task, send a quick note before finishing: "To hit Friday, we\'re leaving out X for now and picking it up next week—does that still work?"',
       nextStepPrompt: 'From [lower viewpoint], everyday actions feel further from stated promises than they appear from [higher viewpoint]. That disconnect often happens when deadlines or shortcuts quietly override what was originally agreed.',
       prompts: {
-        insideOut: 'Personally: Can everyday work and commitments stay aligned with what was promised without cutting corners?',
-        insiderSeam: 'Within your team: Do everyday decisions match the shared commitments made on projects and duties?',
-        outsideIn: 'Within your department: Does daily work follow through on stated promises and responsibilities in practice?',
-        leadership: 'Within your organization: Do everyday actions and direction match stated values and shared commitments?',
+        insideOut: 'Personally · Can everyday work and commitments stay aligned with what was promised without cutting corners?',
+        insiderSeam: 'Within Your Team · Do everyday decisions match the shared commitments made on projects and duties?',
+        outsideIn: 'Within Your Department · Does daily work follow through on stated promises and responsibilities in practice?',
+        leadership: 'Within Your Organization · Do everyday actions and direction match stated values and shared commitments?',
       },
     },
     {
@@ -105,10 +105,10 @@
       exampleAction: 'Send a brief message like: "I think we\'re pulling this in two different directions—can we hop on a quick 5-minute call today to get on the same page before we keep going?"',
       nextStepPrompt: 'From [lower viewpoint], raising tricky issues or disagreements feels harder than it appears from [higher viewpoint]. That gap usually forms when unspoken tension lingers beneath the surface until a small disagreement turns into gridlock.',
       prompts: {
-        insideOut: 'Personally: Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
-        insiderSeam: 'Within your team: Are disagreements and edge cases worked through constructively across shared duties?',
-        outsideIn: 'Within your department: Do steps leave room to solve real issues smoothly instead of creating bottlenecks?',
-        leadership: 'Within your organization: Do clear standards balance practical problem-solving across projects and duties?',
+        insideOut: 'Personally · Can questions or tricky responsibilities be raised early without getting stuck in gridlock?',
+        insiderSeam: 'Within Your Team · Are disagreements and edge cases worked through constructively across shared duties?',
+        outsideIn: 'Within Your Department · Do steps leave room to solve real issues smoothly instead of creating bottlenecks?',
+        leadership: 'Within Your Organization · Do clear standards balance practical problem-solving across projects and duties?',
       },
     },
     {
@@ -122,10 +122,10 @@
       exampleAction: 'When a new request lands mid-week, pause and agree on what gets paused, pushed back, or shifted first—instead of quietly absorbing it into your evenings or squeezing it between existing commitments.',
       nextStepPrompt: 'From [lower viewpoint], the pace feels harder to sustain than it appears from [higher viewpoint]. That kind of disconnect usually happens when goals and timelines look manageable from a distance, while the day-to-day reality of carrying the work feels much heavier.',
       prompts: {
-        insideOut: 'Personally: Is the day-to-day pace of work, projects, and duties sustainable without constant strain?',
-        insiderSeam: 'Within your team: Can quality follow-through hold up over time without relying on last-minute heroics?',
-        outsideIn: 'Within your department: Do daily responsibilities stay manageable across busy stretches and shifting demands?',
-        leadership: 'Within your organization: Do timelines and expectations support a sustainable pace over time?',
+        insideOut: 'Personally · Is the day-to-day pace of work, projects, and duties sustainable without constant strain?',
+        insiderSeam: 'Within Your Team · Can quality follow-through hold up over time without relying on last-minute heroics?',
+        outsideIn: 'Within Your Department · Do daily responsibilities stay manageable across busy stretches and shifting demands?',
+        leadership: 'Within Your Organization · Do timelines and expectations support a sustainable pace over time?',
       },
     },
     {
@@ -139,10 +139,10 @@
       exampleAction: 'Instead of a generic "good job team," say: "Catching that mismatch on Wednesday saved us a whole round of rework—thank you for flagging it early."',
       nextStepPrompt: 'From [lower viewpoint], day-to-day energy and care feel thinner than they appear from [higher viewpoint]. That gap tends to happen when people are busy checking boxes and keeping things moving, without much room to notice what actually made a difference.',
       prompts: {
-        insideOut: 'Personally: Does day-to-day work invite genuine care and constructive energy?',
-        insiderSeam: 'Within your team: Is genuine care and energy visible in shared projects rather than going through the motions?',
-        outsideIn: 'Within your department: Does everyday work feel attentive and engaged across duties and responsibilities?',
-        leadership: 'Within your organization: Does the environment encourage genuine care and constructive energy?',
+        insideOut: 'Personally · Does day-to-day work invite genuine care and constructive energy?',
+        insiderSeam: 'Within Your Team · Is genuine care and energy visible in shared projects rather than going through the motions?',
+        outsideIn: 'Within Your Department · Does everyday work feel attentive and engaged across duties and responsibilities?',
+        leadership: 'Within Your Organization · Does the environment encourage genuine care and constructive energy?',
       },
     },
   ];
