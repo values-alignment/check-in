@@ -208,14 +208,15 @@
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !parsed.scores) return defaults;
-      const migratedIndex = typeof parsed.activeQualityIndex === 'number'
+      const migratedIndexRaw = typeof parsed.activeQualityIndex === 'number'
         ? parsed.activeQualityIndex
         : typeof parsed.activeFactorIndex === 'number'
           ? parsed.activeFactorIndex
           : 0;
-      const migratedCompleted = parsed.completedQualities && typeof parsed.completedQualities === 'object'
+      const migratedIndex = Number.isFinite(migratedIndexRaw) ? Math.round(migratedIndexRaw) : 0;
+      const migratedCompleted = parsed.completedQualities && typeof parsed.completedQualities === 'object' && !Array.isArray(parsed.completedQualities)
         ? parsed.completedQualities
-        : parsed.completedFactors && typeof parsed.completedFactors === 'object'
+        : parsed.completedFactors && typeof parsed.completedFactors === 'object' && !Array.isArray(parsed.completedFactors)
           ? parsed.completedFactors
           : {};
       const normalizedScores = {};
@@ -228,6 +229,16 @@
           leadership: clampScore(src.leadership),
         };
       });
+      const normalizedSelectedLenses = { ...defaults.selectedLenses };
+      const normalizedVisiblePerspectives = { ...defaults.visiblePerspectives };
+      PERSPECTIVES.forEach((p) => {
+        if (parsed.selectedLenses && typeof parsed.selectedLenses === 'object') {
+          normalizedSelectedLenses[p.id] = Boolean(parsed.selectedLenses[p.id]);
+        }
+        if (parsed.visiblePerspectives && typeof parsed.visiblePerspectives === 'object') {
+          normalizedVisiblePerspectives[p.id] = Boolean(parsed.visiblePerspectives[p.id]);
+        }
+      });
       const collapsedFlag = Boolean(parsed.shellCollapsed ?? parsed.compactView);
       const validStages = ['welcome', 'lenses', 'factors', 'generating', 'results'];
       const merged = {
@@ -237,8 +248,8 @@
         context: typeof parsed.context === 'string' ? parsed.context : '',
         activeQualityIndex: Math.max(0, Math.min(QUALITIES.length - 1, migratedIndex)),
         completedQualities: { ...migratedCompleted },
-        selectedLenses: { ...defaults.selectedLenses, ...(parsed.selectedLenses || {}) },
-        visiblePerspectives: { ...defaults.visiblePerspectives, ...(parsed.visiblePerspectives || {}) },
+        selectedLenses: normalizedSelectedLenses,
+        visiblePerspectives: normalizedVisiblePerspectives,
         shellCollapsed: collapsedFlag,
         compactView: collapsedFlag,
         otherQualitiesExpanded: Boolean(parsed.otherQualitiesExpanded),
@@ -283,7 +294,24 @@
       .replace(/\\/g, '\\\\')
       .replace(/\{/g, '\\{')
       .replace(/\}/g, '\\}')
-      .replace(/[\u0080-\uffff]/g, (ch) => `\\u${ch.charCodeAt(0)}?`);
+      .replace(/[\u0080-\uffff]/g, (ch) => {
+        const code = ch.charCodeAt(0);
+        const signed = code > 32767 ? code - 65536 : code;
+        return `\\u${signed}?`;
+      });
+  }
+
+  function formatList(items) {
+    if (items.length === 0) return '';
+    if (items.length === 1) return items[0];
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+  }
+
+  function hasAnyRatingForQuality(qualityId, selectedLenses = getSelectedLenses()) {
+    const scores = state.scores[qualityId];
+    if (!scores) return false;
+    return selectedLenses.some((p) => typeof scores[p.id] === 'number');
   }
 
   // DOM References
@@ -346,9 +374,18 @@
   const exportPreviewContent = document.getElementById('export-preview-content');
   const pdfModal = document.getElementById('pdf-preview-modal');
   const pdfModalBody = document.getElementById('pdf-modal-body');
+  const printTimestamp = document.getElementById('print-timestamp');
+
+  const DEFAULT_CARD_DESC = primaryCardDesc?.textContent.trim()
+    || 'Gaps show friction; overlaps show alignment. Toggle layers below or switch to the numbers table.';
+  const DEFAULT_PIN_NOTICE = pinNoticeText?.textContent.trim()
+    || 'Numbers table is pinned below the map. Unpin to flip between Map and Numbers in the same frame.';
 
   let isHeaderCompact = false;
   let scrollTicking = false;
+  let resizeTicking = false;
+  let lastIsNarrowPortrait = window.innerWidth < 480;
+  let lastFocusedBeforeModal = null;
 
   function syncHeaderToken() {
     if (!appHeader) return;
@@ -356,10 +393,10 @@
     document.documentElement.style.setProperty('--app-header-height', `${h}px`);
   }
 
-  function applyShellCollapseState(collapsed, notify = false) {
+  function applyShellCollapseState(collapsed, notify = false, persist = true) {
     state.shellCollapsed = Boolean(collapsed);
     state.compactView = state.shellCollapsed;
-    saveState();
+    if (persist) saveState();
     document.documentElement.dataset.ch2e2View = state.shellCollapsed ? 'compact' : 'full';
     document.documentElement.classList.toggle('ch2e2-compact', state.shellCollapsed);
     document.body?.classList.toggle('ch2e2-compact', state.shellCollapsed);
@@ -367,11 +404,18 @@
     wizardProgressBar?.classList.toggle('is-collapsed', state.shellCollapsed);
     appHeaderProgressStrip?.classList.toggle('is-collapsed', state.shellCollapsed);
     appFooter?.classList.toggle('is-collapsed', state.shellCollapsed);
+    if (!state.shellCollapsed && (window.scrollY || 0) < COMPACT_EXIT_Y) {
+      isHeaderCompact = false;
+      appHeader?.classList.remove('is-compact');
+    }
     document
       .querySelectorAll('#btn-compact-view, #btn-toggle-app-shell, [data-ch2e2-compact-toggle], [data-view-toggle]')
       .forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(state.shellCollapsed));
-        btn.setAttribute('aria-expanded', String(!state.shellCollapsed));
+        if (btn.hasAttribute('aria-controls')) {
+          btn.setAttribute('aria-expanded', String(!state.shellCollapsed));
+        } else {
+          btn.setAttribute('aria-pressed', String(state.shellCollapsed));
+        }
         const target = btn.querySelector('[data-view-label]') || btn;
         if (target && !btn.dataset.keepLabel) {
           target.textContent = state.shellCollapsed ? 'Full View' : 'Compact View';
@@ -404,6 +448,24 @@
         window.requestAnimationFrame(() => {
           updateHeaderCompactOnScroll();
           scrollTicking = false;
+        });
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'resize',
+    () => {
+      if (!resizeTicking) {
+        resizeTicking = true;
+        window.requestAnimationFrame(() => {
+          const isNarrow = window.innerWidth < 480;
+          if (isNarrow !== lastIsNarrowPortrait) {
+            lastIsNarrowPortrait = isNarrow;
+            if (state.stage === 'results') renderPentadChart();
+          }
+          syncHeaderToken();
+          resizeTicking = false;
         });
       }
     },
@@ -469,7 +531,11 @@
     });
   }
 
-  function renderStage() {
+  function renderStage(shouldScroll = true) {
+    if ((state.stage === 'factors' || state.stage === 'results') && getSelectedLenses().length === 0) {
+      state.stage = 'lenses';
+      saveState();
+    }
     renderWizardProgress();
     stageWelcome?.classList.add('hidden');
     stageLenses?.classList.add('hidden');
@@ -489,7 +555,7 @@
       renderResultsStage();
       stageResults?.classList.remove('hidden');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     window.setTimeout(syncHeaderToken, 60);
   }
 
@@ -560,7 +626,7 @@
     const selectedLenses = getSelectedLenses();
     factorTabsEl.innerHTML = QUALITIES.map((q, idx) => {
       const isActive = idx === state.activeQualityIndex;
-      const isDone = Boolean(state.completedQualities[q.id]);
+      const isDone = Boolean(state.completedQualities[q.id]) && hasAnyRatingForQuality(q.id, selectedLenses);
       const vals = selectedLenses.map((p) => state.scores[q.id][p.id]).filter((v) => typeof v === 'number');
       const avgText = vals.length > 0 ? `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 5` : 'Blank';
       return `
@@ -582,11 +648,14 @@
         const targetIdx = Number(btn.getAttribute('data-factor-index'));
         if (Number.isNaN(targetIdx) || targetIdx === state.activeQualityIndex) return;
         const previousQuality = QUALITIES[state.activeQualityIndex];
-        state.completedQualities[previousQuality.id] = true;
+        const prevWasRated = hasAnyRatingForQuality(previousQuality.id, selectedLenses);
+        if (prevWasRated) {
+          state.completedQualities[previousQuality.id] = true;
+        }
         state.activeQualityIndex = targetIdx;
         saveState();
         renderQualityTabs();
-        renderActiveQuality(previousQuality.name);
+        renderActiveQuality(prevWasRated ? previousQuality.name : null);
       });
     });
   }
@@ -664,6 +733,7 @@
                 <input type="range" min="1" max="5" step="1" value="${sliderValue}"
                   data-unrated="${isUnrated ? 'true' : 'false'}"
                   aria-label="${escapeHtml(quality.name)} - ${escapeHtml(p.primaryTitle)}"
+                  aria-valuetext="${isUnrated ? 'Blank (not rated)' : `${val} out of 5`}"
                   data-perspective-id="${p.id}"
                   style="--thumb-color:${p.color}"
                   class="pentad-slider flex-1" />
@@ -673,18 +743,44 @@
           `;
         })
         .join('');
+      const commitSliderRating = (slider, rawVal) => {
+        const pId = slider.getAttribute('data-perspective-id');
+        if (!pId) return;
+        const lens = PERSPECTIVES.find((p) => p.id === pId);
+        const newVal = clampScore(rawVal);
+        if (newVal === null) return;
+        state.scores[quality.id][pId] = newVal;
+        slider.value = String(newVal);
+        slider.setAttribute('data-unrated', 'false');
+        slider.setAttribute('aria-valuetext', `${newVal} out of 5`);
+        const badge = document.getElementById(`val-badge-${pId}`);
+        if (badge) {
+          badge.textContent = `${newVal} / 5`;
+          if (lens) badge.style.color = lens.color;
+        }
+        saveState();
+        renderQualityTabs();
+        renderRatingControls(quality, selectedLenses);
+      };
       perspectivesContainer.querySelectorAll('input[type="range"]').forEach((slider) => {
         slider.addEventListener('input', (e) => {
-          const pId = e.target.getAttribute('data-perspective-id');
-          if (!pId) return;
-          const newVal = clampScore(e.target.value);
-          state.scores[quality.id][pId] = newVal;
-          e.target.setAttribute('data-unrated', 'false');
-          const badge = document.getElementById(`val-badge-${pId}`);
-          if (badge) badge.textContent = `${newVal} / 5`;
-          saveState();
-          renderQualityTabs();
-          renderRatingControls(quality, selectedLenses);
+          commitSliderRating(e.target, e.target.value);
+        });
+        slider.addEventListener('click', (e) => {
+          if (e.target.getAttribute('data-unrated') === 'true') {
+            commitSliderRating(e.target, e.target.value);
+          }
+        });
+        slider.addEventListener('keydown', (e) => {
+          if (/^[1-5]$/.test(e.key)) {
+            e.preventDefault();
+            commitSliderRating(e.target, e.key);
+          } else if (
+            e.target.getAttribute('data-unrated') === 'true' &&
+            (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'Home')
+          ) {
+            commitSliderRating(e.target, 1);
+          }
         });
       });
     }
@@ -711,14 +807,17 @@
       if (accordionLabel) accordionLabel.textContent = 'Collapse Numbers Table Below Map';
     } else {
       pinNoticeBanner?.classList.add('hidden');
+      if (pinNoticeText) pinNoticeText.textContent = DEFAULT_PIN_NOTICE;
       if (isFlipped) {
         frameMapView.classList.add('hidden');
         frameTableView.classList.remove('hidden');
         if (primaryCardTitle) primaryCardTitle.textContent = 'Check-In by the Numbers';
+        if (primaryCardDesc) primaryCardDesc.textContent = 'Side-by-side ratings across your selected viewpoints for each quality (1–5 scale).';
       } else {
         frameMapView.classList.remove('hidden');
         frameTableView.classList.add('hidden');
         if (primaryCardTitle) primaryCardTitle.textContent = 'Your Alignment Map';
+        if (primaryCardDesc) primaryCardDesc.textContent = DEFAULT_CARD_DESC;
       }
       if (btnPinTable && pinLabel) {
         btnPinTable.setAttribute('aria-pressed', 'false');
@@ -734,6 +833,7 @@
   function togglePinState() {
     state.tablePinned = !state.tablePinned;
     if (state.tablePinned) state.tableFlipped = false;
+    if (pinNoticeText) pinNoticeText.textContent = DEFAULT_PIN_NOTICE;
     saveState();
     syncCardAndTableLayout();
   }
@@ -753,6 +853,7 @@
   btnAccordionToggle?.addEventListener('click', togglePinState);
   document.getElementById('btn-unpin-inline')?.addEventListener('click', () => {
     state.tablePinned = false;
+    if (pinNoticeText) pinNoticeText.textContent = DEFAULT_PIN_NOTICE;
     saveState();
     syncCardAndTableLayout();
   });
@@ -805,7 +906,16 @@
       const angle = getAngle(index);
       return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
     };
-    const svgParts = [];
+    const visibleNames = selectedLenses
+      .filter((p) => state.visiblePerspectives[p.id])
+      .map((p) => p.primaryTitle);
+    const descText = visibleNames.length > 0
+      ? `Radar chart comparing CH²E² quality ratings across ${formatList(visibleNames)}.`
+      : 'Radar chart with no viewpoint layers currently shown.';
+    const svgParts = [
+      '<title>CH²E² Five-Quality Alignment Map</title>',
+      `<desc>${escapeHtml(descText)}</desc>`,
+    ];
     for (let level = 1; level <= 5; level++) {
       const ringPoints = QUALITIES.map((q, idx) => {
         const pt = polarToCartesian(idx, (level / 5) * baseMaxRadius * q.weight);
@@ -868,7 +978,7 @@
     });
     const overallWeightedIndex = totalWeight > 0 ? weightedSum / totalWeight : null;
     const ratedStats = qualityStats.filter((x) => x.hasRatings);
-    const largestGapQuality = [...qualityStats].sort((a, b) => b.spread - a.spread)[0] || qualityStats[0];
+    const largestGapQuality = [...ratedStats].sort((a, b) => b.spread - a.spread)[0] || qualityStats[0];
     const sortedByAvg = [...ratedStats].sort((a, b) => b.avg - a.avg);
     const strongestQuality = sortedByAvg[0] || null;
     const weakestQuality = sortedByAvg[sortedByAvg.length - 1] || null;
@@ -933,15 +1043,16 @@
     const lowestVal = sorted[sorted.length - 1].val;
     const strongest = sorted.filter((x) => x.val === highestVal).map((x) => x.quality);
     const strained = sorted.filter((x) => x.val === lowestVal).map((x) => x.quality);
-    const strongestText = strongest
-      .map((q) => `${q.name} (${q.subtitle})`)
-      .join(' and ');
-    const strainedText = strained
-      .map((q) => `${q.name} (${q.subtitle})`)
-      .join(' and ');
+    const strongestText = formatList(strongest.map((q) => `${q.name} (${q.subtitle})`));
+    const strainedText = formatList(strained.map((q) => `${q.name} (${q.subtitle})`));
+    const comparisonText = highestVal === lowestVal
+      ? rated.length === 1
+        ? `So far you have rated ${strongestText} at ${highestVal} / 5.`
+        : `From this vantage point, all rated qualities sit evenly at ${highestVal} / 5 (${formatList(strongest.map((q) => q.name))})—no single standout or strain point separates them yet.`
+      : `From this vantage point, ${strongestText} holds up best, while ${strainedText} carries the most strain.`;
     return {
       heading: `Single-Vantage Snapshot · ${seat.primaryTitle}`,
-      body: `Right now you are looking from ${seatLabel} alone. From this vantage point, ${strongestText} holds up best, while ${strainedText} carries the most strain. Because you notice different kinds of pressure depending on where you are positioned relative to the team, department, and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
+      body: `Right now you are looking from ${seatLabel} alone. ${comparisonText} Because you notice different kinds of pressure depending on where you are positioned relative to the team, department, and leadership/organization, adding other viewpoints in your check-in lets you test how your own read shifts when you step back—not to collect someone else's verdict.`,
     };
   }
 
@@ -949,6 +1060,12 @@
     const focusQ = diag.focusItem.quality;
     if (diag.selectedLenses.length <= 1) {
       return null;
+    }
+    if (diag.largestGapQuality.spread < 2) {
+      return {
+        heading: 'Where Things Stand · Aligned and Holding Steady',
+        body: `Across your selected viewpoints, expectations and day-to-day reality are moving in the same general direction. ${focusQ.name} (${focusQ.subtitle}) has the most room to tighten up next.`,
+      };
     }
     const seatEntries = diag.selectedLenses
       .map((p) => ({ lens: p, val: diag.focusItem.scores[p.id] }))
@@ -960,15 +1077,9 @@
     const template = focusQ.nextStepPrompt
       .replace('[lower viewpoint]', lowerLabel)
       .replace('[higher viewpoint]', higherLabel);
-    if (diag.largestGapQuality.spread >= 2) {
-      return {
-        heading: `Where Friction Lives · ${focusQ.name}`,
-        body: template,
-      };
-    }
     return {
-      heading: 'Where Things Stand · Aligned and Holding Steady',
-      body: `Across your selected viewpoints, expectations and day-to-day reality are moving in the same general direction. ${focusQ.name} (${focusQ.subtitle}) has the most room to tighten up next.`,
+      heading: `Where Friction Lives · ${focusQ.name}`,
+      body: template,
     };
   }
 
@@ -1061,6 +1172,11 @@
     syncCardAndTableLayout();
   }
 
+  function syncPrintTimestamp() {
+    if (!printTimestamp) return;
+    printTimestamp.textContent = `Generated ${new Date().toLocaleString()}`;
+  }
+
   function buildPlainTextReport() {
     const diag = computeDiagnostics();
     const readoutStr = typeof diag.overallWeightedIndex === 'number'
@@ -1071,13 +1187,19 @@
       `Context: ${state.context ? state.context.trim() : 'General Check-In'}`,
       `Status: ${diag.bifurcation}`,
       `CH²E² Readout: ${readoutStr}`,
-      ...(buildSingleVantageSummary(diag) ? [`${buildSingleVantageSummary(diag).heading}: ${buildSingleVantageSummary(diag).body}`] : []),
-      ...(getFoundationNote(diag.focusItem.quality) ? [`What Needs Attention First · ${diag.focusItem.quality.name} (Foundation): ${getFoundationNote(diag.focusItem.quality)}`] : []),
-      ...(buildFrictionNarrative(diag) ? [`${buildFrictionNarrative(diag).heading}: ${buildFrictionNarrative(diag).body}`] : []),
-      `One Thing to Try Over the Next Two Weeks · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit} For example: ${diag.focusItem.quality.exampleAction}`,
-      '',
-      'RATINGS BY QUALITY (1–5):',
     ];
+    if (diag.ratedCount === 0) {
+      lines.push('No ratings entered yet. Select viewpoints in Step 1 and rate one or more qualities in Step 2 to generate your CH²E² readout.');
+    } else {
+      const singleVantage = buildSingleVantageSummary(diag);
+      const foundationNote = getFoundationNote(diag.focusItem.quality);
+      const friction = buildFrictionNarrative(diag);
+      if (singleVantage) lines.push(`${singleVantage.heading}: ${singleVantage.body}`);
+      if (foundationNote) lines.push(`What Needs Attention First · ${diag.focusItem.quality.name} (Foundation): ${foundationNote}`);
+      if (friction) lines.push(`${friction.heading}: ${friction.body}`);
+      lines.push(`One Thing to Try Over the Next Two Weeks · ${diag.focusItem.quality.name}: ${diag.focusItem.quality.twoWeekHabit} For example: ${diag.focusItem.quality.exampleAction}`);
+    }
+    lines.push('', 'RATINGS BY QUALITY (1–5):');
     diag.qualityStats.forEach((item) => {
       const seatParts = diag.selectedLenses.map((p) => {
         const val = item.scores[p.id];
@@ -1085,14 +1207,15 @@
       });
       const avgText = item.hasRatings ? item.avg.toFixed(1) : 'Blank';
       const gapText = item.hasRatings ? `${item.spread} pt` : '—';
-      lines.push(`- ${item.quality.name} (${item.quality.code}): ${seatParts.join(' | ')} | Avg ${avgText} | Gap ${gapText}`);
+      const seatSegment = seatParts.length > 0 ? `${seatParts.join(' | ')} | ` : '';
+      lines.push(`- ${item.quality.name} (${item.quality.code}): ${seatSegment}Avg ${avgText} | Gap ${gapText}`);
     });
     return lines.join('\n');
   }
 
   function downloadWordRtf() {
     const text = escapeRtf(buildPlainTextReport());
-    const rtf = `{\\rtf1\\ansi\\deff0 ${text.replace(/\n/g, '\\par ')}}`;
+    const rtf = `{\\rtf1\\ansi\\deff0\\uc1 ${text.replace(/\n/g, '\\par ')}}`;
     const blob = new Blob([rtf], { type: 'application/rtf' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1105,12 +1228,34 @@
     showToast('Downloaded Word-compatible readout (.rtf)');
   }
 
+  function closePdfPreviewModal() {
+    if (!pdfModal || pdfModal.classList.contains('hidden')) return;
+    pdfModal.classList.add('hidden');
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
+  }
+
   function openPdfPreviewModal() {
     if (!pdfModal || !pdfModalBody) return;
+    lastFocusedBeforeModal = document.activeElement;
+    syncPrintTimestamp();
     const diag = computeDiagnostics();
     const readoutStr = typeof diag.overallWeightedIndex === 'number'
       ? `${diag.overallWeightedIndex.toFixed(1)} / 5`
       : 'Blank';
+    const singleVantage = diag.ratedCount > 0 ? buildSingleVantageSummary(diag) : null;
+    const foundationNote = diag.ratedCount > 0 ? getFoundationNote(diag.focusItem.quality) : '';
+    const friction = diag.ratedCount > 0 ? buildFrictionNarrative(diag) : null;
+    const summaryDetailsHtml = diag.ratedCount === 0
+      ? '<div>No ratings entered yet. Select viewpoints in Step 1 and rate one or more qualities in Step 2 to generate your CH²E² readout.</div>'
+      : `
+        ${singleVantage ? `<div><strong>${escapeHtml(singleVantage.heading)}:</strong> ${escapeHtml(singleVantage.body)}</div>` : ''}
+        ${foundationNote ? `<div><strong>What Needs Attention First · ${escapeHtml(diag.focusItem.quality.name)} (Foundation):</strong> ${escapeHtml(foundationNote)}</div>` : ''}
+        ${friction ? `<div><strong>${escapeHtml(friction.heading)}:</strong> ${escapeHtml(friction.body)}</div>` : ''}
+        <div><strong>One Thing to Try Over the Next Two Weeks (${escapeHtml(diag.focusItem.quality.name)}):</strong> ${escapeHtml(diag.focusItem.quality.twoWeekHabit)} <em>For example: ${escapeHtml(diag.focusItem.quality.exampleAction)}</em></div>
+      `;
     const rowsHtml = diag.qualityStats
       .map((item) => {
         const cells = diag.selectedLenses
@@ -1126,10 +1271,7 @@
       <div class="p-4 rounded-xl bg-[#f4f0f9] border border-[#d9cfe6] text-xs space-y-1">
         <div><strong>Context:</strong> ${escapeHtml(state.context ? state.context.trim() : 'General Check-In')}</div>
         <div><strong>CH²E² Readout:</strong> ${escapeHtml(readoutStr)} · <strong>Status:</strong> ${escapeHtml(diag.bifurcation)}</div>
-        ${buildSingleVantageSummary(diag) ? `<div><strong>${escapeHtml(buildSingleVantageSummary(diag).heading)}:</strong> ${escapeHtml(buildSingleVantageSummary(diag).body)}</div>` : ''}
-        ${getFoundationNote(diag.focusItem.quality) ? `<div><strong>What Needs Attention First · ${escapeHtml(diag.focusItem.quality.name)} (Foundation):</strong> ${escapeHtml(getFoundationNote(diag.focusItem.quality))}</div>` : ''}
-        ${buildFrictionNarrative(diag) ? `<div><strong>${escapeHtml(buildFrictionNarrative(diag).heading)}:</strong> ${escapeHtml(buildFrictionNarrative(diag).body)}</div>` : ''}
-        <div><strong>One Thing to Try Over the Next Two Weeks (${escapeHtml(diag.focusItem.quality.name)}):</strong> ${escapeHtml(diag.focusItem.quality.twoWeekHabit)} <em>For example: ${escapeHtml(diag.focusItem.quality.exampleAction)}</em></div>
+        ${summaryDetailsHtml}
       </div>
       <div class="overflow-x-auto border border-[#d9cfe6] rounded-xl">
         <table class="w-full text-left border-collapse text-xs">
@@ -1141,6 +1283,7 @@
       </div>
     `;
     pdfModal.classList.remove('hidden');
+    document.getElementById('btn-modal-close')?.focus();
   }
 
   if (contextInput) {
@@ -1179,11 +1322,10 @@
   });
   btnPrevFactor?.addEventListener('click', () => {
     if (state.activeQualityIndex > 0) {
-      const prevName = QUALITIES[state.activeQualityIndex].name;
       state.activeQualityIndex -= 1;
       saveState();
       renderQualityTabs();
-      renderActiveQuality(prevName);
+      renderActiveQuality();
     } else {
       state.stage = 'lenses';
       saveState();
@@ -1192,12 +1334,15 @@
   });
   btnNextFactor?.addEventListener('click', () => {
     const currentQuality = QUALITIES[state.activeQualityIndex];
-    state.completedQualities[currentQuality.id] = true;
+    const currentWasRated = hasAnyRatingForQuality(currentQuality.id);
+    if (currentWasRated) {
+      state.completedQualities[currentQuality.id] = true;
+    }
     if (state.activeQualityIndex < QUALITIES.length - 1) {
       state.activeQualityIndex += 1;
       saveState();
       renderQualityTabs();
-      renderActiveQuality(currentQuality.name);
+      renderActiveQuality(currentWasRated ? currentQuality.name : null);
     } else {
       saveState();
       showCompletionScreen();
@@ -1265,22 +1410,58 @@
     openPdfPreviewModal();
   }
 
-  document.getElementById('btn-modal-print-now')?.addEventListener('click', () => window.print());
-  document.getElementById('btn-modal-close')?.addEventListener('click', () => pdfModal?.classList.add('hidden'));
+  document.getElementById('btn-modal-print-now')?.addEventListener('click', () => {
+    syncPrintTimestamp();
+    window.print();
+  });
+  document.getElementById('btn-modal-close')?.addEventListener('click', closePdfPreviewModal);
+  pdfModal?.addEventListener('click', (e) => {
+    if (e.target === pdfModal) closePdfPreviewModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pdfModal && !pdfModal.classList.contains('hidden')) {
+      closePdfPreviewModal();
+    }
+  });
+  window.addEventListener('beforeprint', syncPrintTimestamp);
   document.getElementById('btn-modal-download-rtf')?.addEventListener('click', downloadWordRtf);
   document.getElementById('btn-close-preview')?.addEventListener('click', () => {
     if (exportPreviewPanel) exportPreviewPanel.hidden = true;
   });
 
+  function copyTextFallback(text) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return copied;
+    } catch (_err) {
+      return false;
+    }
+  }
+
   async function triggerCopySummary() {
     const summary = buildPlainTextReport();
     try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API unavailable');
+      }
       await navigator.clipboard.writeText(summary);
       showToast('CH²E² readout copied to clipboard');
     } catch (_err) {
-      if (exportPreviewPanel && exportPreviewContent) {
+      if (copyTextFallback(summary)) {
+        showToast('CH²E² readout copied to clipboard');
+      } else if (exportPreviewPanel && exportPreviewContent) {
         exportPreviewContent.textContent = summary;
         exportPreviewPanel.hidden = false;
+      } else {
+        showToast('Could not copy automatically — use Word (.rtf) or Print / PDF instead.');
       }
     }
   }
@@ -1295,7 +1476,7 @@
     document.getElementById(id)?.addEventListener('click', triggerCopySummary)
   );
 
-  applyShellCollapseState(Boolean(state.shellCollapsed), false);
+  applyShellCollapseState(Boolean(state.shellCollapsed), false, false);
   syncHeaderToken();
-  renderStage();
+  renderStage(false);
 })();
